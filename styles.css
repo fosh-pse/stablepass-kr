@@ -1178,3 +1178,14 @@ body.learn-open { overflow: hidden; }
 #profileBody {padding-bottom:4px}
 #cardOfficialLink {display:block;text-align:center;width:100%;padding:7px}
 .sp-config {margin-top:6px}
+
+@media (max-width: 600px) {
+  #homeHero .hero-top {margin-bottom:10px}
+  #homeHero .sp-modes {margin-bottom:8px}
+  #homeHero .sp-controls {margin-top:10px}
+  #homeHero .sp-config {margin-top:0}
+  #homeHero .sp-right {margin-top:6px;padding-top:10px}
+  #homeHero .exit-rank-list {margin-top:8px}
+  #homeHero .exit-item {padding-top:8px}
+  #homeHero .rec-cta {margin-top:12px}
+}
