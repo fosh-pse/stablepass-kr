@@ -1,0 +1,2 @@
+ts_utc,ts_kst,usd_krw,usdc_usd,usdt_usd,upbit_usdc_krw,upbit_usdt_krw,kimchi_usdc_pct,kimchi_usdt_pct,eth_usd,sol_usd,gas_base_gwei,gas_arb_gwei,gas_eth_gwei,sol_prio_median,best_rail,best_cost_krw,best_pct,card_cost_krw,travel_cost_krw,status
+2026-12-26T00:00:16Z,2026-12-26T09:00:16+09:00,1334.691173,0.9998,0.99922,1351.0,1349.0,1.2422,1.151,1587.32,61.28,0.006,0.020066,0.06568442,0.0,travel,0.0,0.0,2871.36,0.0,ok

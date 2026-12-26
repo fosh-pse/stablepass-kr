@@ -1,0 +1,39 @@
+{
+  "name": "스테이블패스 StablePass — 원화로 뺄까, 카드로 쓸까?",
+  "short_name": "스테이블패스",
+  "description": "이미 보유한 USDC·USDT·해외 달러, 원화로 뺄까 카드로 쓸까? 업비트 매도→원화, 스테이블코인 카드 직결, 트래블카드 0% 기준선, 일반 해외 신용카드까지 네 가지 방법을 USD·KRW 통화 토글로 비교. 한국에서 되는 카드 15종 상태 실측, 오늘 바뀐 것, Opt-in 변동 알림, 송금 전 체크, 오늘의 3분 한 입 학습. 비수탁 · 직접 발급·송금·환전 없음.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#3182F6",
+  "background_color": "#F2F4F6",
+  "categories": [
+    "finance",
+    "utilities",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

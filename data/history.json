@@ -1,0 +1,43 @@
+{
+ "meta": {
+  "name": "StableCheck KR market history",
+  "schema": 1,
+  "unit": "usd_krw = KRW per USD · kimchi_*_pct = Upbit KRW ÷ (token USD × USD/KRW) − 1 · best_cost_krw/best_pct = effective cost in KRW and % for the default $100 / Upbit on-ramp / gas ×1 scenario",
+  "scenario": {
+   "amountUsd": 100,
+   "onramp": "upbit",
+   "gasMult": 1
+  },
+  "cadence": "hourly (GitHub Actions cron 15 * * * *)",
+  "maxPoints": 720,
+  "count": 1,
+  "updatedAt": "2026-12-26T00:31:03Z",
+  "firstTs": "2026-12-26T00:00:16Z",
+  "lastTs": "2026-12-26T00:00:16Z",
+  "seeded": true
+ },
+ "points": [
+  {
+   "ts": "2026-12-26T00:00:16Z",
+   "usd_krw": 1334.691173,
+   "usdc_usd": 0.9998,
+   "usdt_usd": 0.99922,
+   "upbit_usdc_krw": 1351.0,
+   "upbit_usdt_krw": 1349.0,
+   "kimchi_usdc_pct": 1.2422,
+   "kimchi_usdt_pct": 1.151,
+   "eth_usd": 1587.32,
+   "sol_usd": 61.28,
+   "gas_base_gwei": 0.006,
+   "gas_arb_gwei": 0.020066,
+   "gas_eth_gwei": 0.06568442,
+   "sol_prio_median": 0.0,
+   "best_cost_krw": 0.0,
+   "best_pct": 0.0,
+   "card_cost_krw": 2871.36,
+   "travel_cost_krw": 0.0,
+   "best_rail": "travel",
+   "status": "ok"
+  }
+ ]
+}

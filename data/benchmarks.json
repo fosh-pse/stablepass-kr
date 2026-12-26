@@ -1,0 +1,136 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "generatedAt": "2026-12-26T08:25:00+09:00",
+    "note": "모든 실시간 API 호출이 실패했을 때만 사용하는 마지막 기준치(폴백)입니다. 화면에는 반드시 '기준치' 배지로 표시됩니다.",
+    "noteEn": "Fallback snapshot used ONLY when every live API call fails. Always labelled 'Fallback' in the UI.",
+    "name": "StableCheck KR fallback benchmark snapshot"
+  },
+  "fx": {
+    "asOf": "2026-12-26T00:02:31Z",
+    "asOfLabel": "2026-12-26 00:02 UTC (ExchangeRate-API 일간 갱신)",
+    "source": "open.er-api.com (ExchangeRate-API free)",
+    "krwPerUsd": 1334.691173,
+    "perUsd": {
+      "EUR": 0.934272,
+      "JPY": 161.934861,
+      "GBP": 0.782334
+    },
+    "secondary": {
+      "frankfurter": {
+        "date": "2026-12-24",
+        "krwPerUsd": 1334.75,
+        "perUsd": {
+          "EUR": 0.93502,
+          "JPY": 161.95,
+          "GBP": 0.78278
+        }
+      },
+      "currencyApi": {
+        "date": "2026-12-25",
+        "krwPerUsd": 1334.06961639,
+        "perUsd": {
+          "EUR": 0.9343218,
+          "JPY": 161.94077995,
+          "GBP": 0.7820925
+        }
+      }
+    }
+  },
+  "stable": {
+    "asOf": 1798240237,
+    "source": "CoinGecko /api/v3/simple/price (usd-coin, tether, ethereum, solana)",
+    "usdcUsd": 0.999795,
+    "usdtUsd": 0.999513,
+    "usdcKrw": 1332.9,
+    "usdtKrw": 1332.52,
+    "ethUsd": 1592.85,
+    "solUsd": 61.51
+  },
+  "upbit": {
+    "asOf": 1798240268656,
+    "source": "Upbit /v1/ticker?markets=KRW-USDT,KRW-USDC",
+    "usdtKrw": 1349.0,
+    "usdcKrw": 1350.0
+  },
+  "gas": {
+    "measuredAt": "2026-12-26T08:23:00+09:00",
+    "note": "실시간 RPC 호출이 실패했을 때 쓰는 폴백 값. gwei는 eth_gasPrice 기준, Solana는 getRecentPrioritizationFees 중위값.",
+    "base": {
+      "gwei": 0.006
+    },
+    "arb": {
+      "gwei": 0.02
+    },
+    "eth": {
+      "gwei": 0.06
+    },
+    "sol": {
+      "baseLamports": 5000,
+      "prioMedianMicroLamportsPerCu": 0,
+      "cu": 20000
+    },
+    "evmGasUnits": 65000,
+    "measured": {
+      "baseRecentUsdcTransferFeeUsd": [
+        0.0003,
+        0.0009
+      ],
+      "ethereumRecentUsdcTransferFeeUsd": [
+        0.004,
+        0.01
+      ],
+      "ethereumRecentUsdcTransferFeeUsdAt2gwei": [
+        0.16,
+        0.2
+      ],
+      "observedGasUsed": [
+        40271,
+        62171
+      ],
+      "observedBlocks": "2026-12-26 08:22 KST · Base block 75,251,615 · Ethereum block 26,710,599 (PublicNode RPC 실측 표본)"
+    }
+  },
+  "assumptions": {
+    "card": {
+      "brandPct": 1.0,
+      "servicePct": 0.18,
+      "fxSpreadPct": 0.96,
+      "rewardPct": 0.0
+    },
+    "travel": {
+      "spreadPct": 0.0,
+      "extraPct": 0.0
+    },
+    "stable": {
+      "offrampPct": 0.3,
+      "tradeFeePct": 0.05,
+      "manualOnrampPct": 0.5
+    },
+    "margin": {
+      "mdrPct": 2.0,
+      "issuerSharePct": 55,
+      "stIssuerSharePct": 60,
+      "monthlyTxns": 30000
+    },
+    "gasMultipliers": [
+      1,
+      50,
+      500
+    ]
+  },
+  "presets": [
+    10,
+    100,
+    1000,
+    5000
+  ],
+  "compliance": {
+    "travelRuleKrw": 1000000,
+    "travelRuleNoticeDate": "2026-08-18",
+    "travelRuleExpandDate": "2027-02-19",
+    "geniusDate": "2027-01-18",
+    "digitalAssetActDate": "2026-11-26",
+    "asOf": "2026-12-26"
+  }
+}
