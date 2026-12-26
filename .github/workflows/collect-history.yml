@@ -1,17 +1,11 @@
 name: Collect market history
 
-# StableCheck KR — hourly market snapshot (USD/KRW · national price gap · cheapest rail).
-# Runs the stdlib-only collector and commits data/history.csv + data/history.json
-# back to the repository when they change. No secrets or third-party actions
-# beyond the official checkout / setup-python steps are needed.
-
 on:
   schedule:
-    - cron: "15 * * * *"   # every hour at :15 UTC (00:15 UTC = 09:15 KST)
-  workflow_dispatch: {}
+    - cron: "15 * * * *"
+  workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: collect-history
@@ -19,29 +13,85 @@ concurrency:
 
 jobs:
   collect:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    outputs:
+      latest: ${{ steps.save.outputs.latest }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python (stdlib only — no pip install)
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
-      - name: Collect snapshot
-        run: python scripts/collect_history.py
+      - name: Test collector without network
+        run: python -B -m unittest discover -s tests -p 'test_history.py'
 
-      - name: Commit history if changed
+      - name: Collect available observations
+        run: python -B scripts/collect_history.py
+
+      - name: Commit only the market history
+        id: save
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/history.csv data/history.json
-          if git diff --cached --quiet; then
-            echo "No history changes — nothing to commit."
-            exit 0
+          set -euo pipefail
+          git add -- data/history.csv data/history.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update market observations $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
           fi
-          STAMP="$(date -u +%Y-%m-%dT%H:%MZ)"
-          git commit -m "chore(data): market history snapshot ${STAMP}"
-          git push
+          echo "latest=$(jq -er '.meta.lastTs' data/history.json)" >> "$GITHUB_OUTPUT"
+          jq -r '.points[-1] | "Latest observation: \(.ts) · \(.status)"' data/history.json >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$(jq -r '.points[-1].status' data/history.json)" != "ok" ]]; then
+            echo "::warning::Incomplete market snapshot. Missing observations remain null."
+          fi
+
+  # Token-authored pushes do not trigger a Pages build. Opt in only for an
+  # existing public site publishing the default branch root. Never change the
+  # publishing source or publish an artifact from this workflow.
+  refresh:
+    needs: collect
+    if: vars.REFRESH_PAGES == 'true' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+    env:
+      EXPECTED: ${{ needs.collect.outputs.latest }}
+    steps:
+      - name: Request a build using the existing branch source
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          site=$(gh api "repos/$GITHUB_REPOSITORY/pages")
+          jq -e --arg branch "$GITHUB_REF_NAME" '
+            .build_type == "legacy" and .source.branch == $branch and
+            .source.path == "/" and (.html_url | startswith("https://"))
+          ' <<< "$site" > /dev/null || {
+            echo "::error::Expected existing Pages publishing from the default branch root. No build requested."
+            exit 1
+          }
+          echo "url=$(jq -r .html_url <<< "$site")" >> "$GITHUB_OUTPUT"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" > /dev/null
+
+      - name: Verify the published observation
+        env:
+          SITE: ${{ steps.build.outputs.url }}
+        run: |
+          set -euo pipefail
+          for attempt in {1..12}; do
+            if curl --fail --silent --show-error --max-time 8 \
+              "${SITE%/}/data/history.json?run=$GITHUB_RUN_ID&check=$attempt" |
+              jq -e --arg ts "$EXPECTED" '.meta.lastTs == $ts and .points[-1].ts == $ts' > /dev/null; then
+              echo "Published observation: $EXPECTED" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 12
+          done
+          echo "::error::Pages did not serve the expected observation within the verification window."
+          exit 1
