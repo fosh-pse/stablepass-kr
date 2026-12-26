@@ -1,3 +1,4 @@
 ts_utc,ts_kst,usd_krw,usdc_usd,usdt_usd,upbit_usdc_krw,upbit_usdt_krw,kimchi_usdc_pct,kimchi_usdt_pct,eth_usd,sol_usd,gas_base_gwei,gas_arb_gwei,gas_eth_gwei,sol_prio_median,best_rail,best_cost_krw,best_pct,card_cost_krw,travel_cost_krw,status,fx_asof,kraken_fetched_at,upbit_usdc_asof,upbit_usdt_asof,fx_provider
 2026-12-26T00:00:16Z,2026-12-26T09:00:16+09:00,1334.691173,0.9998,0.99922,1351.0,1349.0,1.2422,1.151,1587.32,61.28,0.006,0.020066,0.06568442,0.0,travel,0.0,0.0,2871.36,0.0,ok,,,,,
 2026-12-26T07:14:46Z,2026-12-26T16:14:46+09:00,1335.39271,0.9999,0.99914,1351.0,1351.0,1.1789,1.2558,1558.94,59.79,0.006,0.020368,0.08257327,0.0,travel,0.0,0.0,2872.87,0.0,ok,,,,,
+2026-12-26T14:17:14Z,2026-12-26T23:17:14+09:00,1334.75,0.9999,0.99905,1351.0,1350.0,1.2276,1.2387,1575.93,60.19,0.006,0.020014,0.072874754,0.0,,,,,,ok,2026-12-24T00:00:00Z,2026-12-26T14:17:03Z,2026-12-26T14:15:00Z,2026-12-26T14:16:53Z,ECB via Frankfurter
