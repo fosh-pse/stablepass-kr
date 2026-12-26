@@ -2,6 +2,7 @@
 export const defaults = Object.freeze({
   amount: 100, exitCur: 'USD', coinSel: 'usdc', mode: 'pay', exitCb: 'fee',
   move: 0, moveSource:'example', conversion: 0, fxFee: 1.5, general: 2.2, travel: 0,
+  location:'unspecified', balance:null, product:'', ownCredit:true, ownTravel:true, rateGuide:'',
   saleFee: 0.05, wire: 1000, reward: 0, cap: 0
 })
 
@@ -11,11 +12,17 @@ export const limits = {
 }
 
 export function switchRoute(s, key, value) {
-  const route = () => s.mode + '-' + s.coinSel
+  const route = () => s.mode + '-' + s.coinSel + (s.mode==='pay'?'-'+s.location:'')
+  const wallet = () => s.coinSel+'-'+s.location
+  s.holdings ??= {}
+  s.holdings[wallet()]=s.balance
   s.transfers ??= {}
   s.transfers[route()] = {move:s.move, moveSource:s.moveSource}
   s[key] = value
-  Object.assign(s, s.transfers[route()] || {move:defaults.move, moveSource:defaults.moveSource})
+  s.balance=s.holdings[wallet()]??null
+  const empty = s.mode==='cash'||s.location==='unspecified'?{move:0,moveSource:'example'}:
+    s.location==='card'?{move:0,moveSource:'funded'}:{move:null,moveSource:'input'}
+  Object.assign(s,s.transfers[route()]||empty)
 }
 
 function feeOK(s,k) {
@@ -31,7 +38,7 @@ function validAmount(s) {
 export function validInputs(s) {
   if (!validAmount(s)) return false
   const active = s.mode==='cash' ? ['move','saleFee','wire'] :
-    ['move','conversion',...(s.exitCur==='USD'?['general','travel']:['fxFee']),
+    ['move','conversion',...(s.exitCur==='USD'?[...(s.ownCredit===false?[]:['general']),...(s.ownTravel===false?[]:['travel'])]:['fxFee']),
       ...(s.exitCb==='inc'?['reward','cap']:[])]
   return active.every(k=>feeOK(s,k))
 }
@@ -62,8 +69,8 @@ export function estimate(s, read) {
   const spend = price && charge && rate!=null ? charge * (1 + rate / 100) / price : null
   const units = spend && feeOK(s,'move') ? spend + s.move : null
   const stable = units && krw ? units * krw : null
-  const travel = base && (!usd || feeOK(s,'travel')) ? base * (1 + (usd ? s.travel : 0) / 100) : null
-  const general = base && (!usd || feeOK(s,'general')) ? base * (1 + (usd ? s.general : 0) / 100) : null
+  const travel = s.ownTravel!==false && base && (!usd || feeOK(s,'travel')) ? base * (1 + (usd ? s.travel : 0) / 100) : null
+  const general = s.ownCredit!==false && base && (!usd || feeOK(s,'general')) ? base * (1 + (usd ? s.general : 0) / 100) : null
   const potential = s.exitCb === 'inc' && base && feeOK(s,'reward') && feeOK(s,'cap') ? Math.min(base * s.reward / 100, s.cap) : null
   return { fx, krw, price, gap, base, units, spend, charge, rate, stable, general, travel, potential }
 }

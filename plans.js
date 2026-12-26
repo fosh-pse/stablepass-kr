@@ -1,3 +1,4 @@
+import {balanceText} from './holdings.js'
 import {calendarFile, defaults, estimate, nextDate, required, todayKst, validInputs} from './payments.js'
 
 const storageKey = 'stablepass.plans'
@@ -68,6 +69,7 @@ export function createPlanner({state, L, read, fresh, toast, scroll, legacyKey})
         const units=estimate(p.s,read)?.units
         out+='<p>'+L('이전비 ','Transfer ')+p.s.move+' '+p.s.coinSel.toUpperCase()+
           (!isCash && now!=null && units ? L(' · 필요 수량 ',' · Required ')+units.toLocaleString('en-US',{maximumFractionDigits:6})+' '+p.s.coinSel.toUpperCase():'')+'</p>'
+        if(!isCash && now!=null && units && Number.isFinite(p.s.balance)) out+='<p>'+L('저장한 잔액 기준 · ','Saved balance · ')+balanceText(p.s,units,L)+'</p>'
         out+='<div class="sp-actions">'+button('record',L('실제 금액 입력','Record actual'),p.id)+button('edit',L('일정·알림','Edit alerts'),p.id)+button('ics',L('캘린더 파일','Calendar file'),p.id)+'</div>'
       }
       if (p.records.length) out+='<details class="sp-log" open><summary>'+L('실제 금액과 차이','Recorded difference')+' · '+change(p.records[0].actual-p.records[0].expected)+'</summary>'+
@@ -110,6 +112,7 @@ export function createPlanner({state, L, read, fresh, toast, scroll, legacyKey})
     else if (!removing) {
       if (!p) fields='<p>'+L('현재 예상액 ','Current estimate ')+money(amount)+'</p>'
       fields+='<p class="sp-help">'+s.coinSel.toUpperCase()+' · '+L('이전비 ','Transfer fee ')+s.move+' '+s.coinSel.toUpperCase()+'</p>'
+      if(!cash && s.balance!=null) fields+='<p class="sp-help">'+L('입력한 보유 수량도 일정에 저장해요. 실제 잔액과 다를 수 있어요.','Your entered balance is saved as a snapshot.')+'</p>'
       fields+='<label>'+L('예정일 (한국 시간)','Date (KST)')+'<input name="date" type="date" required min="'+(p && p.date<todayKst()?p.date:todayKst())+'" max="2099-12-31" value="'+date+'"></label>'+
         check('monthly',L('기록 후 다음 달 일정 만들기','Schedule next month when recorded'),p?.monthly)+
         check('remind',L('하루 전과 당일에 알려주기','Remind a day before and on the date'),p?.remind)+

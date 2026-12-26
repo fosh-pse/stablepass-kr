@@ -1,3 +1,4 @@
+import { holdingsResult } from './holdings.js'
 import { defaults, estimate, limits, required, validInputs, differences } from './payments.js'
 
 const n = (x, digits = 2) => x.toLocaleString('en-US',{maximumFractionDigits:digits})
@@ -26,13 +27,14 @@ export function calculator(s, L, read, status, time, info={}) {
   const ready=current==='live' && validInputs(s) && !tooLarge
   const unknown=L('미확인','Unknown')
   const pct=x=>x==null?unknown:x+'%'
-  const move=s.move==null?unknown:quantity(s.move)+(s.moveSource==='example'?L(' (예시)',' (example)'):L(' (입력)',' (input)'))
+  const move=s.move==null?unknown:quantity(s.move)+(s.moveSource==='funded'?L(' (충전됨)',' (preloaded)'):s.moveSource==='example'?L(' (예시)',' (example)'):L(' (입력)',' (input)'))
   const label = {
     manual:L('직접 입력 · 모의 계산','Manual estimate'),loading:L('조회 중','Loading'),live:L('시세 조회','Quotes loaded'),cache:L('저장 시세','Cached'),
     history:L('수집 기록','History'),unavailable:L('시세 미확인','No quote')
   }[current]
   const warning = !c ? L('금액을 확인해 주세요.','Check the amount.')
     : s.move==null ? L('이전비가 얼마인지 확인해 주세요. 비용이 없다면 0을 입력하세요.','Check transfer fees. Enter 0 only if free.')
+    : !cash && s.product && (s.conversion==null || !usd && s.fxFee==null) ? L('카드의 전환·환전 요율을 수수료 설정에 입력하세요.','Enter the applicable conversion and FX fees.')
     : !validInputs(s) ? L('비어 있거나 범위를 벗어난 수수료를 확인해 주세요.','Check empty or invalid fees.')
     : manual && !s.manualPrice ? L('국내 단가를 확인해 주세요.','Check the manual price.')
     : underlying==='loading' ? L('시세를 확인하고 있어요.','Checking quotes…')
@@ -68,7 +70,7 @@ export function calculator(s, L, read, status, time, info={}) {
     ['general',L('일반 신용카드','Credit card'),c?.general,L('해외 비용 ','Fees ')+pct(usd?s.general:0)],
     ['travel',L('트래블카드','Travel card'),c?.travel,L('환전 비용 ','FX ')+pct(usd?s.travel:0)]
   ]
-  const list = '<ul class="exit-rank-list">'+rows.map(([id,t,v,note])=>'<li class="exit-item"><span class="sp-method">'+icon(id)+'</span><span class="exit-body"><span class="exit-name">'+t+'</span><small class="exit-sub-txt">'+note+'</small></span><strong class="exit-val">'+money(v)+'</strong></li>').join('')+'</ul>'
+  const list = '<ul class="exit-rank-list">'+rows.filter(([id])=>cash || (id==='travel'?s.ownTravel:s.ownCredit)).map(([id,t,v,note])=>'<li class="exit-item"><span class="sp-method">'+icon(id)+'</span><span class="exit-body"><span class="exit-name">'+t+'</span><small class="exit-sub-txt">'+note+'</small></span><strong class="exit-val">'+money(v)+'</strong></li>').join('')+'</ul>'
   const breakEven=options.map(({threshold,key})=>'<p class="sp-help">'+other[key]+' · '+(threshold>0 ?
     L('이전비가 '+quantity(threshold)+'이면 비용이 같아요.','Break-even transfer fee '+quantity(threshold)) :
     L('이전비가 없어도 코인 카드가 저렴하지 않아요.','No saving even if transfer is free.'))+'</p>').join('')
@@ -76,21 +78,21 @@ export function calculator(s, L, read, status, time, info={}) {
   const stamp = '<div class="hero-top"><span class="hero-date">'+time+'</span><span class="badge '+(current==='live'?'live':'fallback')+'">'+label+'</span></div>'
   const save = '<button type="button" class="btn-hero primary" data-plan="new" '+(value==null || !ready?'disabled':'')+'>'+icon('calendar')+L(cash?'정산 일정 저장':'결제 일정 저장','Save schedule')+'</button>'
   const bonus = cash || s.exitCb!=='inc' ? '' : '<p class="sp-reward">'+L('조건부 보상 예상액 ','Conditional reward ')+money(c?.potential)+L(' · 비용에서 빼지 않았어요.',' · Excluded from cost.')+'</p>'
-  const result = lead+conditions+bonus+list
+  const result = lead+holdingsResult(s,c,L,info)+conditions+bonus+list
   const amountLabel = cash ? L('보유 수량','Units held') : L('청구 금액','Bill amount')
   const home = '<div class="hero-rec exit-hero" id="heroRec">'+stamp+modes+'<div class="sp-split"><div class="sp-left">'+
     '<div class="sp-sum"><span>'+amountLabel+'</span><button data-go="compare" data-seg="cost" data-scroll="amountCard">'+n(s.amount,6)+' '+unit+' <span aria-hidden="true">✎</span></button></div>'+
-    '<div class="chips presets" id="homePresetRow">'+presets+'</div>'+controls+'</div><div class="sp-right">'+result+'</div></div>'+
+    '<div class="chips presets" id="homePresetRow">'+presets+'</div>'+controls+(cash?'':'<button class="sp-link sp-config" data-go="compare" data-open="spProfile">'+L('내 잔액과 카드 설정 ›','My balance & cards ›')+'</button>')+'</div><div class="sp-right">'+result+'</div></div>'+
     '<div class="rec-cta"><button type="button" class="btn-hero secondary" data-go="compare" data-seg="cost">'+L('금액·수수료 변경','Edit amount & fees')+'</button>'+save+'</div>'+
     '<div class="rec-foot">'+L('비수탁 모의 계산 · 실제 결제나 환전은 하지 않아요','Simulation only · no payments or exchange')+'</div></div>'
   const field = (key, name, step='any') => '<label class="sp-input"><span>'+name+'</span><input type="number" inputmode="decimal" min="0" max="'+limits[key]+'" step="'+step+'" required data-fee="'+key+'" value="'+(s[key]??'')+'"></label>'
-  const inputs = field('move',L('이전 수수료','Transfer fee')+' ('+coin+')')+
+  const inputs = (cash || s.location!=='card'?field('move',L('이전 수수료','Transfer fee')+' ('+coin+')'):'')+
     (cash ? field('saleFee',L('거래 수수료 (%)','Trading fee (%)'))+field('wire',L('원화 출금비 (원)','Withdrawal (₩)'),'1') :
     field('conversion',L('코인 전환 (%)','Conversion (%)'))+(usd?
-    field('general',L('신용카드 총비용 (%)','Credit fees (%)'))+field('travel',L('트래블카드 환전 (%)','Travel FX (%)')) :
+    (s.ownCredit?field('general',L('신용카드 총비용 (%)','Credit fees (%)')):'')+(s.ownTravel?field('travel',L('트래블카드 환전 (%)','Travel FX (%)')):'') :
     field('fxFee',L('코인 카드 환전 (%)','Crypto card FX (%)'))))
   const settings = '<div class="sp-fields">'+inputs+'</div><p class="sp-help">'+
-    L('예시 요율이에요. 이미 충전했다면 이전비는 0으로 두세요. 새로 옮긴다면 출금·네트워크 비용을 합쳐 코인 단위로 입력하세요.','Example rates. For preloaded funds, use zero transfer fee. Otherwise enter combined withdrawal and network costs in tokens.')+'</p>'+
+    L('기본값은 예시예요. 이미 충전했다면 이전비는 0으로 두세요. 새로 옮긴다면 출금·네트워크 비용을 합쳐 코인 단위로 입력하세요.','Example rates. For preloaded funds, use zero transfer fee. Otherwise enter combined withdrawal and network costs in tokens.')+'</p>'+
     (cash?'':'<div class="ctl-row"><span class="ctl-label">'+L('캐시백','Cashback')+'</span><div class="seg small exit-seg">'+button('exitCb','fee',L('제외','Exclude'))+button('exitCb','inc',L('별도 계산','Estimate'))+'</div></div>'+
       (s.exitCb==='inc'?'<div class="sp-fields">'+field('reward',L('적용률 (%)','Rate (%)'))+field('cap',L('남은 보상 한도 (원)','Remaining cap (₩)'),'1')+'</div><p class="sp-help">'+L('대상 업종과 이번 달 잔여 한도를 확인한 뒤 입력하세요. 토큰 가격과 지급일에 따라 달라져요.','Check eligible categories and monthly cap. Token value can change before payout.')+'</p>':''))+
     '<details class="sp-custom"'+(manual?' open':'')+'><summary>'+L('국내 단가 직접 입력','Set a manual local price')+'</summary>'+
@@ -108,8 +110,17 @@ export function calculator(s, L, read, status, time, info={}) {
 }
 
 export function resetFees(s) {
-  for (const key of Object.keys(limits)) s[key] = defaults[key]
-  s.moveSource='example'
+  const keys=s.mode==='cash'?['move','saleFee','wire']:['move','conversion','fxFee','general','travel','reward','cap']
+  for (const key of keys) s[key] = defaults[key]
+  if(s.mode==='pay' && s.product) {
+    s.conversion=null
+    s.fxFee=null
+    s.rateGuide=''
+  }
+  if(s.mode==='pay' && s.location!=='unspecified'){
+    s.move=s.location==='card'?0:null
+    s.moveSource=s.location==='card'?'funded':'input'
+  } else s.moveSource='example'
   s.manualPrice=null
-  s.exitCb = 'fee'
+  if(s.mode==='pay') s.exitCb = 'fee'
 }

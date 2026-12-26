@@ -1,3 +1,4 @@
+import {useProduct, applyGuide, snapshot, restoreProfile, walletPanel} from './holdings.js';
 import {defaults, limits, switchRoute, estimate} from './payments.js';
 import {calculator, resetFees} from './calculator.js';
 import {createPlanner} from './plans.js';
@@ -4233,6 +4234,13 @@ import { loadMarket, usable, upbitDelay } from './market.js';
     if (state.exitCur === 'KRW' && state.mode==='pay' && !p.has('amount')) state.amount=100000;
     if (p.get('cb') === 'fee' || p.get('cb') === 'inc') state.exitCb = p.get('cb');
     if (p.get('coin') === 'usdt') state.coinSel = 'usdt';
+    const preset=restoreProfile(prefGet('profile'),cardsList());
+    if(preset){
+      const coin=state.coinSel, mode=state.mode;
+      Object.assign(state,preset,{mode:'pay'});
+      if(p.has('coin') && coin!==preset.coinSel) switchRoute(state,'coinSel',coin);
+      if(mode==='cash') switchRoute(state,'mode','cash');
+    }
     /* saved preferences (local only) */
     var savedTarget = prefGet('target');
     if (typeof savedTarget === 'number' && isFinite(savedTarget)) state.kimchiTarget = Math.min(3, Math.max(-1, savedTarget));
@@ -5277,6 +5285,7 @@ import { loadMarket, usable, upbitDelay } from './market.js';
       time ? priceLabel(key)+fmtClock(time) : L('국내 시세','Local market');
     const abroad = quoteTime(state.coinSel);
     return calculator(state,L,currentQuote,statusFor,local,{
+      card:cardById(state.product),status:cardStatusLabel,name:cardName,esc:escHtml,
       quote: time ? quotes[key] : null, fx:fxReference(), tokenTime:abroad ? fmtClock(abroad) : ''
     });
   }
@@ -5302,6 +5311,12 @@ import { loadMarket, usable, upbitDelay } from './market.js';
     const ui=results();
     const input=$('amountInput');
     if(document.activeElement!==input) {input.value=state.amount ? fmtInput(state.amount,6) : '';input.setAttribute('aria-invalid',String(!state.amount))}
+    $('spProfile').hidden=state.mode==='cash';
+    $('profileTitle').textContent=L('내 잔액과 카드','My balance & cards');
+    if(state.mode==='pay' && !document.activeElement.matches('#holdings')){
+      $('profileBody').innerHTML=walletPanel(state,L,{cards:cardsList(),card:cardById(state.product),
+        status:cardStatusLabel,esc:escHtml,name:cardName,pair:pairT,saved:!!prefGet('profile')});
+    }
     $('spModes').innerHTML=ui.modes;
     $('spLabel').textContent=ui.amountLabel+' ('+ui.unit+')';
     $('spUnit').textContent=state.mode==='cash'?'#':state.exitCur==='USD'?'$':'₩';
@@ -5555,7 +5570,8 @@ import { loadMarket, usable, upbitDelay } from './market.js';
     $('cardSheetBody').innerHTML = h;
     $('cardSheetFoot').innerHTML = '<div class="sheet-url-row"><span class="sheet-url-label">' + L('공식 주소', 'Official URL') + '</span>' +
         '<a class="sheet-url-text" id="cardOfficialUrl" href="' + escHtml(c.officialUrl) + '" target="_blank" rel="noopener noreferrer">' + escHtml(c.officialUrl) + '</a></div>' +
-      '<a class="btn-primary sheet-cta" id="cardOfficialLink" href="' + escHtml(c.officialUrl) + '" target="_blank" rel="noopener noreferrer">' + L('공식 사이트에서 확인 ↗', 'Check on the official site ↗') + '</a>' +
+      '<button type="button" class="btn-primary sheet-cta" id="useTerms">'+L('이 조건으로 계산','Calculate with these terms')+'</button>' +
+      '<a class="sp-link" id="cardOfficialLink" href="' + escHtml(c.officialUrl) + '" target="_blank" rel="noopener noreferrer">' + L('공식 사이트에서 확인 ↗', 'Official site ↗') + '</a>' +
       '<p class="sheet-cta-note">' + L('외부 공식 페이지로 이동합니다. 스테이블패스는 발급·중개·대행하지 않으며 레퍼럴 수수료를 받지 않아요.', 'Opens an external official page. StablePass does not issue, broker or earn referral fees.') + '</p>';
   }
 
@@ -5726,7 +5742,55 @@ import { loadMarket, usable, upbitDelay } from './market.js';
     function recalc() {scheduleURL();renderHome();renderCompare()}
     const amounts = {};
     function amountKey() {return state.mode==='cash'?state.coinSel:state.exitCur}
+    $('profileBody').addEventListener('input',ev=>{
+      if(ev.target.id!=='holdings')return;
+      state.balance=ev.target.validity.valid && ev.target.value!==''?ev.target.valueAsNumber:null;
+      recalc();
+    });
+    $('profileBody').addEventListener('change',ev=>{
+      const el=ev.target;
+      if(el.id==='funding')switchRoute(state,'location',el.value);
+      else if(el.id==='myProduct')useProduct(state,el.value);
+      else if(el.dataset.have)state[el.dataset.have]=el.checked;
+      else return;
+      if(document.activeElement.matches('#holdings,[data-fee]'))document.activeElement.blur();
+      if(state.move==null||state.product)$('spFees').open=true;
+      recalc();
+    });
+    $('cardSheetFoot').addEventListener('click',ev=>{
+      if(!ev.target.closest('#useTerms'))return;
+      const id=state.cardOpen;
+      closeCardSheet();
+      if(state.mode==='cash'){
+        amounts[amountKey()]=state.amount;
+        switchRoute(state,'mode','pay');
+        state.amount=amounts[amountKey()]??(amountKey()==='KRW'?100000:100);
+        state.manualPrice=null;
+      }
+      useProduct(state,id);
+      recalc();
+      $('spProfile').open=true;
+      $('spFees').open=true;
+      setCompareSeg('cost',false);
+      switchTab('compare',true,'amountCard');
+    });
     $('main').addEventListener('click', function(ev) {
+      if(ev.target.closest('[data-guide]')) {
+        applyGuide(state);$('spFees').open=true;recalc();return;
+      }
+      if(ev.target.closest('[data-remember]')) {
+        if(!$('holdings').reportValidity())return;
+        const value=snapshot(state);
+        prefSet('profile',value);
+        showToast(JSON.stringify(prefGet('profile'))===JSON.stringify(value)?
+          L('이 기기에 내 조건을 저장했어요.','Saved on this device.'):L('저장할 수 없어요.','Storage unavailable.'));
+        recalc();return;
+      }
+      if(ev.target.closest('[data-forget]')){
+        try {localStorage.removeItem(LS_PREFIX+'pref:profile');showToast(L('저장한 조건을 삭제했어요. 현재 입력과 일정은 유지해요.','Saved terms removed. Current inputs and schedules remain.'))}
+        catch {showToast(L('삭제할 수 없어요.','Storage unavailable.'))}
+        recalc();return;
+      }
       const pick=ev.target.closest('[data-pick]');
       if(pick) {
         const {pick:key,value}=pick.dataset;
@@ -5927,6 +5991,7 @@ import { loadMarket, usable, upbitDelay } from './market.js';
       }
       if(Object.hasOwn(limits,key)) {
         if(key==='move') state.moveSource='input';
+        if(key==='fxFee') state.rateGuide='';
         state[key]=ev.target.validity.valid ? ev.target.valueAsNumber : null;
         recalc();
       }
@@ -6116,7 +6181,7 @@ import { loadMarket, usable, upbitDelay } from './market.js';
       setCompareSeg(state.cseg, false);
       refreshAll();
       renderAll();
-      loadCards().then(function () { renderCards(); if (state.cardOpen) renderCardSheet(); });
+      loadCards().then(function () { renderCards(); renderCompare(); if (state.cardOpen) renderCardSheet(); });
       clearInterval(refreshTimer);
       refreshTimer = setInterval(function () {
         if (document.hidden) return;
