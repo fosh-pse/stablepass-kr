@@ -41,12 +41,20 @@ function validValue(key, n) {
 
 export function usable(key, quote, now = Date.now()) {
   if (!KEYS.includes(key) || !quote || !validValue(key, quote.value)) return false;
-  const { status, source, asOf } = quote;
+  const { status, source, asOf, kind } = quote;
   if (status === 'history') {
     if (!(key in FIELDS) || source !== HISTORY) return false;
   } else if (!['fresh', 'cache'].includes(status) || !sources(key).includes(source)) {
     return false;
   }
+  if (kind === 'bid') {
+    // A sell estimate uses only the best bid. Reject crossed or empty books,
+    // including malformed entries read from a previous browser session.
+    return key in DOMESTIC && source === 'Upbit' && validValue(key, quote.ask)
+      && quote.ask > quote.value && Number.isFinite(quote.bidSize) && quote.bidSize > 0
+      && Number.isSafeInteger(asOf) && asOf > 0 && asOf <= now + 5000 && now - asOf <= 2 * MIN;
+  }
+  if (kind != null && (kind !== 'trade' || !(key in DOMESTIC))) return false;
   const ttl = key === 'fx' ? 72 * HOUR
     : key in NETWORKS ? 10 * MIN
     : status === 'history' ? 2 * HOUR : 30 * MIN;
@@ -106,23 +114,56 @@ async function loadKraken(quotes) {
   }
 }
 
-// Origin-bearing quotation requests have a separate 10-second limit.
-// Retain the last attempt across reloads without altering the trade clock.
-const UPBIT_ATTEMPT = 'stablepass:upbitAttempt'
-export function upbitDelay(now=Date.now()) {
-  let previous
-  try { previous=Number(localStorage.getItem(UPBIT_ATTEMPT)) } catch {}
-  const elapsed=now-previous
-  return elapsed>=0 && elapsed<11000 ? 11000-elapsed : 0
+// Ticker and order book share one Origin quota. Only spend the next slot
+// on the book if a pair had no usable trade. No second request in this load.
+const UPBIT_ATTEMPT = 'stablepass:upbitAttempt';
+const UPBIT_BOOK = 'stablepass:upbitBookUntil';
+const clockFallback = new WeakMap();
+function clock(key, next) {
+  let storage;
+  try { storage = globalThis.localStorage; } catch { /* blocked by site settings */ }
+  const scope = storage || globalThis;
+  if (!clockFallback.has(scope)) clockFallback.set(scope, new Map());
+  const ephemeral = clockFallback.get(scope);
+  try {
+    if (next === undefined) return ephemeral.get(key) ?? (Number(storage.getItem(key)) || 0);
+    storage.setItem(key, String(next));
+    ephemeral.delete(key);
+  } catch {
+    if (next === undefined) return ephemeral.get(key) || 0;
+    ephemeral.set(key, next);
+  }
+}
+export function upbitDelay(now = Date.now()) {
+  const elapsed = now - clock(UPBIT_ATTEMPT);
+  return elapsed >= 0 && elapsed < 11000 ? 11000 - elapsed : 0;
 }
 async function loadUpbit(quotes) {
-  if (upbitDelay()>0 || globalThis.navigator?.onLine===false) return
-  try { localStorage.setItem(UPBIT_ATTEMPT,String(Date.now())) } catch {}
-  const rows = await request('https://api.upbit.com/v1/ticker?markets=KRW-USDT,KRW-USDC');
-  if (!Array.isArray(rows)) return;
+  if (upbitDelay() > 0 || globalThis.navigator?.onLine === false) return;
+  const now = Date.now();
+  const until = clock(UPBIT_BOOK);
+  const book = until > now && until <= now + MIN;
+  clock(UPBIT_ATTEMPT, now);
+  clock(UPBIT_BOOK, 0);
+  const path = book ? 'orderbook?markets=KRW-USDT,KRW-USDC&count=1' : 'ticker?markets=KRW-USDT,KRW-USDC';
+  const rows = await request('https://api.upbit.com/v1/' + path);
   for (const [key, market] of Object.entries(DOMESTIC)) {
-    const row = rows.find(r => r?.market === market);
-    if (row) quotes[key] = fresh(row.trade_price, 'Upbit', row.trade_timestamp);
+    const row = Array.isArray(rows) && rows.find(r => r?.market === market);
+    if (!row) continue;
+    if (!book) {
+      quotes[key] = { ...fresh(row.trade_price, 'Upbit', row.trade_timestamp), kind: 'trade' };
+      continue;
+    }
+    const top = Array.isArray(row.orderbook_units) && row.orderbook_units[0];
+    if (top && Number.isFinite(top.ask_size) && top.ask_size > 0) {
+      quotes[key] = {
+        ...fresh(top.bid_price, 'Upbit', row.timestamp),
+        kind: 'bid', ask: top.ask_price, bidSize: top.bid_size
+      };
+    }
+  }
+  if (!book && Object.keys(DOMESTIC).some(key => !usable(key, quotes[key]))) {
+    clock(UPBIT_BOOK, now + MIN);
   }
 }
 
@@ -192,7 +233,9 @@ export async function loadMarket(historyRequest) {
     let quote = direct[key];
     if (!usable(key, quote, now)) {
       quote = prior?.status === 'cache' && usable(key, prior, now)
-        ? { value: prior.value, source: prior.source, asOf: prior.asOf, status: 'cache' }
+        ? { value: prior.value, source: prior.source, asOf: prior.asOf, status: 'cache',
+            ...(prior.kind === 'bid' ? { kind: 'bid', ask: prior.ask, bidSize: prior.bidSize }
+              : key in DOMESTIC ? { kind: 'trade' } : {}) }
         : key in FIELDS ? fromHistory(rows, key, now) : null;
     }
     if (quote && quote.status !== 'history') next[key] = { ...quote, status: 'cache' };

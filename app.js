@@ -1,4 +1,4 @@
-import {defaults, limits} from './payments.js';
+import {defaults, limits, switchRoute, estimate} from './payments.js';
 import {calculator, resetFees} from './calculator.js';
 import {createPlanner} from './plans.js';
 import { loadMarket, usable, upbitDelay } from './market.js';
@@ -5259,14 +5259,26 @@ import { loadMarket, usable, upbitDelay } from './market.js';
      Payment calculator and on-device plans
      ------------------------------------------------------------------ */
   const planner = createPlanner({
-    state: () => state, L, read:currentQuote, fresh:keys=>!keys.length || allFresh(keys),
+    state: () => state, L, read:currentQuote, fresh:(keys,s)=>{
+      if (!allFresh(keys)) return false;
+      const q=quotes[localPriceKey(s.coinSel)];
+      return q?.kind!=='bid' || (s.mode==='cash'?s.amount-s.move:estimate(s,currentQuote)?.units)<=q.bidSize;
+    },
     toast:showToast, legacyKey:LS_PREFIX + 'pref:alert',
     scroll:id=>switchTab('home',true,id)
   });
 
+  function priceLabel(key) {
+    return quotes[key]?.kind==='bid' ? L('최우선 매수호가 ', 'Best bid ') : L('최근 체결 ', 'Last trade ');
+  }
   function results() {
-    const time = quoteTime(localPriceKey(state.coinSel));
-    return calculator(state,L,currentQuote,statusFor,time ? L('국내 체결 ', 'Local trade ') + fmtClock(time) : L('국내 시세','Local market'));
+    const key=localPriceKey(state.coinSel), time=quoteTime(key);
+    const local = state.manualPrice!=null ? L('직접 입력','Manual') :
+      time ? priceLabel(key)+fmtClock(time) : L('국내 시세','Local market');
+    const abroad = quoteTime(state.coinSel);
+    return calculator(state,L,currentQuote,statusFor,local,{
+      quote: time ? quotes[key] : null, fx:fxReference(), tokenTime:abroad ? fmtClock(abroad) : ''
+    });
   }
 
   function renderHome() {
@@ -5328,7 +5340,7 @@ import { loadMarket, usable, upbitDelay } from './market.js';
         '<div class="tile-v' + color + '">' + (pct === null ? '—' : fmtPctSigned(pct)) + '</div>' +
         '<div class="tile-s">' + L('국내 ', 'KR ') + (info.u === null ? '—' : fmtKrwShort(info.u)) +
         '<br>' + L('해외 환산 ', 'Global ') + (info.fairGlobalKrw === null ? '—' : fmtKrwShort(info.fairGlobalKrw)) +
-        '<br>' + (status === 'live' ? L('체결 ', 'Trade ') + fmtKst(quoteTime(key)) + ' KST' : badgeHTML(status)) + '</div></div>';
+        '<br>' + (status === 'live' ? priceLabel(key) + fmtKst(quoteTime(key)) + ' KST' : badgeHTML(status)) + '</div></div>';
     }
     $('timingHero').innerHTML = '<div class="timing-hero">' +
       '<div class="hero-top"><span class="hero-date">' + L('미국 달러 기준환율', 'USD reference rate') + '</span>' + badgeHTML(data.fx.status) + '</div>' +
@@ -5354,11 +5366,11 @@ import { loadMarket, usable, upbitDelay } from './market.js';
       ' × ' + fmtNum(data.fx.krwPerUsd, 2) + ') − 1 ≈ ' + fmtPctSigned(kc.kimchi * 100) + '</p>';
     $('timingMethod').innerHTML =
       '<p><b>' + L('국내 가격 차이', 'Domestic gap') + '</b> = <code>' +
-      L('업비트 체결가 ÷ (Kraken 달러 가격 × 달러 기준환율) − 1', 'Upbit price ÷ (Kraken USD price × USD/KRW) − 1') + '</code></p>' + example +
+      L('업비트 참고 시세 ÷ (Kraken 달러 가격 × 달러 기준환율) − 1', 'Upbit price ÷ (Kraken USD price × USD/KRW) − 1') + '</code></p>' + example +
       '<p>' + L('기준환율은 일 단위로 발표해요. 두 거래소의 가격과 환율은 기준 시각이 달라요. 카드사의 적용 환율과 실제 수수료는 따로 확인하세요.',
         'The reference rate is published daily. The two exchange prices and FX rate have different timestamps. Check your card rate and fees separately.') + '</p>' +
-      '<p>' + L('네트워크 단가는 10분, 거래소 시세는 30분, 환율은 72시간 이내 값만 써요. API 연결이 끊기면 최대 2시간 이내의 수집 시세도 참고값으로 표시해요.',
-        'Network quotes expire after 10 minutes, market quotes after 30 minutes, and reference FX after 72 hours. When a market API fails, snapshots up to two hours old can appear for reference.') + '</p>';
+      '<p>' + L('최우선 매수호가는 2분, 네트워크 단가는 10분, 거래소 시세는 30분, 환율은 72시간 이내 값만 써요. API 연결이 끊기면 최대 2시간 이내의 수집 시세도 참고값으로 표시해요.',
+        'Best bids expire after 2 minutes, network quotes after 10 minutes, market quotes after 30 minutes, and reference FX after 72 hours. When a market API fails, snapshots up to two hours old can appear for reference.') + '</p>';
   }
 
   function renderRegRadar() {
@@ -5556,6 +5568,7 @@ import { loadMarket, usable, upbitDelay } from './market.js';
     ['업비트 · 원화와 코인 출금 수수료', 'Upbit · withdrawal fees', 'https://support.upbit.com/hc/ko/articles/900006050706'],
     ['ExchangeRate-API · USD/KRW', 'ExchangeRate-API · USD/KRW', 'https://open.er-api.com/v6/latest/USD'],
     ['Frankfurter · 유럽중앙은행 기준환율', 'Frankfurter · ECB reference rate', 'https://api.frankfurter.dev/v2/providers/ecb/rate/usd/krw'],
+    ['업비트 · 호가 조회','Upbit order book','https://docs.upbit.com/kr/reference/list-orderbooks'],
     ['Upbit ticker — KRW-USDT, KRW-USDC', 'Upbit ticker — KRW-USDT, KRW-USDC', 'https://api.upbit.com/v1/ticker?markets=KRW-USDT,KRW-USDC'],
     ['Kraken Ticker — USDCUSD · USDTUSD · ETHUSD · SOLUSD (1차 가격 소스)', 'Kraken Ticker — USDCUSD · USDTUSD · ETHUSD · SOLUSD (primary price source)', 'https://api.kraken.com/0/public/Ticker?pair=USDCUSD,USDTUSD,ETHUSD,SOLUSD'],
     ['PublicNode RPC — Base / Arbitrum / Ethereum / Solana', 'PublicNode RPC — Base / Arbitrum / Ethereum / Solana', 'https://www.publicnode.com/'],
@@ -5613,8 +5626,8 @@ import { loadMarket, usable, upbitDelay } from './market.js';
     ]);
     html += row('srcPriceBadge', L('Kraken · 조회 시각', 'Kraken · query time'), ['usdc','usdt','eth','sol'],
       ['usdc','usdt','eth','sol'].map(function (key) { return line(key.toUpperCase(), key, fmtUsdCents); }));
-    html += row('srcUpbitBadge', L('업비트 · 체결 시각', 'Upbit · trade time'), ['upbitUsdc','upbitUsdt'], [
-      line('USDC', 'upbitUsdc', fmtKrwShort), line('USDT', 'upbitUsdt', fmtKrwShort)
+    html += row('srcUpbitBadge', L('업비트 · 국내 시세', 'Upbit · local price'), ['upbitUsdc','upbitUsdt'], [
+      line('USDC '+priceLabel('upbitUsdc'), 'upbitUsdc', fmtKrwShort), line('USDT '+priceLabel('upbitUsdt'), 'upbitUsdt', fmtKrwShort)
     ]);
     html += row('srcGasBadge', L('PublicNode · 조회 시각', 'PublicNode · query time'), ['baseGas','arbGas','ethGas','solPriority'], [
       line('Base', 'baseGas', gwei), line('Arbitrum', 'arbGas', gwei), line('Ethereum', 'ethGas', gwei),
@@ -5720,13 +5733,16 @@ import { loadMarket, usable, upbitDelay } from './market.js';
         if(state[key]===value)return;
         const before=amountKey();
         amounts[before]=state.amount;
-        state[key]=value;
+        if(key==='coinSel'||key==='mode') {
+          switchRoute(state,key,value);
+          state.manualPrice=null;
+        } else state[key]=value;
         if(amountKey()!==before)state.amount=amounts[amountKey()]??(amountKey()==='KRW'?100000:100);
-        if(key==='coinSel'||key==='mode')state.move=0;
         recalc();return;
       }
       const preset=ev.target.closest('[data-amount]');
       if(preset){state.amount=Number(preset.dataset.amount);recalc();return}
+      if(ev.target.closest('[data-market]')){state.manualPrice=null;recalc();return}
       if(ev.target.closest('[data-reset-fees]')){
         resetFees(state);$('spSettings').innerHTML='';recalc();return
       }
@@ -5905,7 +5921,12 @@ import { loadMarket, usable, upbitDelay } from './market.js';
     });
     $('spSettings').addEventListener('input',function(ev) {
       const key=ev.target.dataset.fee;
+      if(key==='manualPrice') {
+        state.manualPrice=ev.target.value && ev.target.validity.valid ? ev.target.valueAsNumber : ev.target.value ? 0 : null;
+        recalc();return;
+      }
       if(Object.hasOwn(limits,key)) {
+        if(key==='move') state.moveSource='input';
         state[key]=ev.target.validity.valid ? ev.target.valueAsNumber : null;
         recalc();
       }
@@ -6024,7 +6045,7 @@ import { loadMarket, usable, upbitDelay } from './market.js';
     if (pendingReconnect) {
       pendingReconnect=false;
       if (navigator.onLine) refreshAll();
-    } else if (retry && navigator.onLine && !['upbitUsdc','upbitUsdt'].some(k=>allFresh([k]))) {
+    } else if (retry && navigator.onLine && !['upbitUsdc','upbitUsdt'].every(k=>allFresh([k]))) {
       // One retry after the cooldown. Never present a past trade as a new one.
       domesticRetry=setTimeout(()=>{
         if (navigator.onLine && !document.hidden) refreshAll(false);

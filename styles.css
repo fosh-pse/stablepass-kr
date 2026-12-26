@@ -1159,3 +1159,9 @@ body.learn-open { overflow: hidden; }
 }
 
 .sp-product {width:100%; margin-top:10px; text-align:left}
+
+.sp-custom {margin:12px 0 4px;color:var(--t2);font-size:13px}
+.sp-custom summary {cursor:pointer;padding:8px 0;font-weight:650}
+.sp-custom label {max-width:280px}
+.sp-custom input {display:block;width:100%}
+.sp-diff,.sp-total,.sp-help,.sp-assume,.exit-val {overflow-wrap:anywhere}

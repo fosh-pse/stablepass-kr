@@ -22,7 +22,7 @@ export function createPlanner({state, L, read, fresh, toast, scroll, legacyKey})
   const missing = () => L('브라우저 저장소를 사용할 수 없어요. 기존 기록은 변경하지 않았어요.','Storage unavailable. Existing records were not changed.')
   const names = () => ({stable:L('코인 카드','Crypto card'),general:L('신용카드','Credit card'),travel:L('트래블카드','Travel card'),cash:L('원화 정산','Cash out')})
   const change = v => (v>0?'+':'')+money(v)
-  const price = p => fresh(required(p.s,p.method)) ? estimate(p.s,read)?.[p.method] : null
+  const price = p => fresh(required(p.s,p.method),p.s) ? estimate(p.s,read)?.[p.method] : null
   const button = (key,title,id='',cls='sp-link') => '<button type="button" class="'+cls+'" data-plan="'+key+'" data-id="'+id+'">'+title+'</button>'
   const check = (name,title,yes) => '<label class="sp-check"><input type="checkbox" name="'+name+'" '+(yes?'checked':'')+'>'+title+'</label>'
   let returnTo
@@ -95,7 +95,7 @@ export function createPlanner({state, L, read, fresh, toast, scroll, legacyKey})
     const date=p?.date || todayKst(Date.now()+86400000)
     const preview=estimate(s,read)
     const amount=preview?.[method]
-    if (!p && (amount==null || !fresh(required(s,method)))) return toast(L('최신 시세가 필요해요.','Current quotes required.'))
+    if (!p && (amount==null || !fresh(required(s,method),s) || state().manualPrice!=null)) return toast(L('최신 시세가 필요해요.','Current quotes required.'))
     const recording=action==='record', removing=action==='remove'
     const title=removing?L('일정과 기록을 지울까요?','Delete this plan and its records?'):recording?L('실제 금액 기록','Record the actual amount'):L('일정과 알림','Schedule and alerts')
     get('alertSheetKicker').textContent=s.amount+' '+(cash?s.coinSel.toUpperCase():s.exitCur)+' · '+names()[method]
@@ -157,7 +157,7 @@ export function createPlanner({state, L, read, fresh, toast, scroll, legacyKey})
       } else {
         const due=f.get('date'), route=method
         const original=p?.original??amount
-        if (!p && (original==null || !fresh(required(s,route)) || estimate(s,read)?.[route]!==amount)) return toast(L('시세를 다시 확인해 주세요.','Refresh quotes.'))
+        if (!p && (original==null || !fresh(required(s,route),s) || state().manualPrice!=null || estimate(s,read)?.[route]!==amount)) return toast(L('시세를 다시 확인해 주세요.','Refresh quotes.'))
         const result={s,method:route,date:due,original,unitRate:p?.unitRate??preview.krw,anchor:p?.date===due?p.anchor:Number(due.slice(-2)),monthly:f.has('monthly'),remind:f.has('remind'),limit:Number(f.get('limit'))}
         if (p) Object.assign(p,result)
         else plans.push({...result,id:crypto.randomUUID(),records:[]})
