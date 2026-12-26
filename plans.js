@@ -1,3 +1,4 @@
+import {openReconciliation, reconciliationSummary, refundExample} from './reconciliation.js'
 import {balanceText} from './holdings.js'
 import {calendarFile, defaults, estimate, nextDate, required, todayKst, validInputs} from './payments.js'
 
@@ -43,7 +44,8 @@ export function createPlanner({state, L, read, fresh, toast, scroll, legacyKey})
       close()
       render()
       scroll('homeAlertSec')
-    } catch { toast(missing()) }
+      return true
+    } catch { toast(missing()); return false }
   }
   function render() {
     const plans=readPlans()
@@ -54,6 +56,7 @@ export function createPlanner({state, L, read, fresh, toast, scroll, legacyKey})
     const weekTotal=week.reduce((sum,p)=>sum+Math.round(p.original),0)
     let html='<div class="sp-plan-head"><h2>'+L('내 결제와 정산','My plans')+'</h2><span>'+L('이 기기에만 저장','On this device')+'</span></div>'
     if (!plans.length) html+='<p class="sp-help">'+L('일정을 저장하면 결제일까지 남은 날과 예상 비용을 볼 수 있어요. 나중에 실제 청구액과 비교해 보세요.','Save a date to track cost changes and compare your final bill.')+'</p>'
+    html+=button('example',L('전액 취소해도 비용이 남는 이유 ›','Why a full refund can still cost you ›'))
     if (week.length) html+='<p class="sp-help">'+L('오늘부터 7일간 결제 예정 '+week.length+'건 · 저장 기준 ','Next 7 days · '+week.length+' payments · original estimate ')+money(weekTotal)+'</p>'
     html+=plans.map(p=>{
       const now=price(p), isCash=p.method==='cash', days=Math.round((Date.parse(p.date)-Date.parse(today))/86400000)
@@ -74,6 +77,11 @@ export function createPlanner({state, L, read, fresh, toast, scroll, legacyKey})
       }
       if (p.records.length) out+='<details class="sp-log" open><summary>'+L('실제 금액과 차이','Recorded difference')+' · '+change(p.records[0].actual-p.records[0].expected)+'</summary>'+
         p.records.map(r=>'<p>'+r.date+' · '+L('예상 ','Est. ')+money(r.expected)+' / '+L('실제 ','Actual ')+money(r.actual)+(r.units==null?'':' · '+r.units+' '+p.s.coinSel.toUpperCase()+L(' (저장 시세)',' (saved rate)'))+'</p>').join('')+'</details>'
+      if(!isCash) {
+        const summary=reconciliationSummary(p,L)
+        if(summary)out+='<p class="sp-balance">'+summary+'</p>'
+        out+=button('refund',L('승인·매입·환불 계산','Simulate posting & refund'),p.id)
+      }
       return out+button('remove',L('삭제','Delete'),p.id,'sp-remove')+'</article>'
     }).join('')
     if (plans.length) html+='<p class="sp-help">'+L('금액과 날짜 알림은 앱을 열 때만 표시해요. 캘린더에 추가한 일정은 직접 관리해 주세요.','Alerts appear in the app. Manage imported dates in your calendar.')+'</p>'
@@ -85,6 +93,15 @@ export function createPlanner({state, L, read, fresh, toast, scroll, legacyKey})
     if (!plans) return toast(missing())
     const p=plans.find(x=>x.id===id)
     if (!p && action!=='new') return
+    if(action==='refund' && p.method==='stable'){
+      const unchanged=JSON.stringify(plans)
+      return openReconciliation(p,L,value=>{
+        if(JSON.stringify(readPlans())!==unchanged)return false
+        if(value)p.reconciliation=value
+        else delete p.reconciliation
+        return commit(plans)
+      })
+    }
     const s=p?.s || Object.fromEntries(Object.keys(defaults).map(k=>[k,state()[k]]))
     const cash=s.mode==='cash', method=p?.method || (cash?'cash':'stable')
     if (action==='ics') {
@@ -179,6 +196,7 @@ export function createPlanner({state, L, read, fresh, toast, scroll, legacyKey})
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-plan]')
     if (!b) return
+    if(b.dataset.plan==='example')return openReconciliation(refundExample(),L)
     if (b.dataset.plan==='legacy') {
       try {localStorage.removeItem(legacyKey);render()} catch {toast(missing())}
     } else open(b.dataset.plan,b.dataset.id)

@@ -2,7 +2,7 @@
 const prefix = 'stablepass:' + self.registration.scope
 const shell = prefix + 'shell'
 const files = ['./','./index.html','./styles.css','./app.js','./calculator.js','./payments.js',
-  './plans.js','./holdings.js','./market.js','./manifest.webmanifest','./favicon.svg','./icons/icon-192.png',
+  './plans.js','./holdings.js','./reconciliation.js','./reconciliation.css','./market.js','./manifest.webmanifest','./favicon.svg','./icons/icon-192.png',
   './icons/icon-512.png','./icons/icon-512-maskable.png','./icons/apple-touch-icon.png',
   './data/benchmarks.json','./data/cards.json','./data/history.json']
 const paths = new Set(files.map(path => new URL(path,self.registration.scope).pathname))
