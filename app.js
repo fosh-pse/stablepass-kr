@@ -5976,7 +5976,11 @@ import { loadMarket, usable } from './market.js';
       }
     });
     window.addEventListener('offline', function () { markOffline(); renderAll(); });
-    window.addEventListener('online', function () { refreshAll(); });
+    window.addEventListener('online', function () {
+      // A reconnect may race an earlier request that is still timing out.
+      if (loading) pendingReconnect=true;
+      else refreshAll();
+    });
   }
 
   function setLang(lang) {
@@ -5997,6 +6001,7 @@ import { loadMarket, usable } from './market.js';
     });
   }
 
+  let pendingReconnect=false;
   async function refreshAll() {
     if (loading) return;
     loading = true;
@@ -6014,6 +6019,10 @@ import { loadMarket, usable } from './market.js';
       if (b) b.disabled = false;
     }
     renderAll();
+    if (pendingReconnect) {
+      pendingReconnect=false;
+      if (navigator.onLine) refreshAll();
+    }
   }
 
   function loadHistory() {
