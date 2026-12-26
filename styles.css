@@ -576,7 +576,7 @@ body.sheet-open { overflow: hidden; }
 }
 
 /* =====================================================================
-   v3 · 스테이블패스 4탭 리포지셔닝 (홈 · 비교 · 카드 · 안전)
+   스테이블패스 4탭 리포지셔닝 (홈 · 비교 · 카드 · 안전)
    ===================================================================== */
 
 /* ---------- Home identity ---------- */
@@ -926,7 +926,7 @@ body.learn-open { overflow: hidden; }
 
 
 /* =====================================================================
-   v4 · 수단별 비교 · 피드 · Opt-in 알림
+   수단별 비교 · 피드 · Opt-in 알림
    ===================================================================== */
 /* ---------- Exit hero (home) ---------- */
 .exit-hero { padding-top: 20px; }
@@ -1075,3 +1075,87 @@ body.learn-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Payment and cash-out views use the same palette, navigation and corner radii. */
+:root { --t2:#566376; --t3:#647184; --blue-strong:#175dcc; }
+.id-line {font-size:clamp(20px,4vw,27px); margin-top:6px}
+.identity {padding-bottom:16px}
+.hero-date {font-size:12px}
+.sp-modes {display:grid; grid-template-columns:1fr 1fr; margin-bottom:16px; width:100%; background:#f0f3f7;padding:4px;border-radius:14px}
+.sp-modes .seg-btn {font-size:15px;line-height:1.3;min-height:40px;border-radius:11px}
+.sp-modes .seg-btn.active {background:white;color:var(--blue-strong);box-shadow:0 1px 5px #13223817}
+.sp-controls,.sp-sum,.sp-plan-head,.sp-actions {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sp-sum {font-size:14px;color:var(--t2);font-weight:650}
+.sp-sum button {font-size:21px; color:var(--t1);font-weight:800;letter-spacing:-.025em; min-height:40px}
+.sp-sum button span {font-size:18px;color:var(--blue-strong)}
+.sp-controls {margin:14px 0 0}
+.sp-controls .seg-btn,.sp-fields+.sp-help+.ctl-row button {display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;min-height:38px;padding:7px 9px}
+.sp-controls .seg-btn.active,.sp-fields+.sp-help+.ctl-row .active {background:var(--card);color:var(--blue-strong);box-shadow:0 1px 3px #11234520}
+.token-icon {display:inline-grid;place-content:center;width:17px;height:17px;border-radius:100%;font-size:12px;color:white;font-weight:700;background:#2775ca}
+.token-icon.usdt {background:#16866e}
+.sp-right {margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.sp-label {font-size:14px;font-weight:700;color:var(--t2)}
+.sp-total {font-size:clamp(28px,8.8vw,36px);font-weight:820;letter-spacing:-.045em;color:var(--blue-strong);line-height:1.27;margin:4px 0}
+.sp-diff {font-weight:680;font-size:14px;letter-spacing:-.015em}
+.sp-assume,.sp-help,.sp-plan p {font-size:13px;color:var(--t2);line-height:1.55;margin-top:6px}
+.sp-warning,.sp-alert,.sp-reward {padding:10px 12px;background:var(--amber-soft);color:#874606;border-radius:12px;font-size:13px;font-weight:650;margin-top:8px}
+.sp-reward,.sp-plan .sp-alert {background:var(--blue-soft);color:var(--blue-strong)}
+.sp-method {display:grid;place-content:center;border-radius:12px;background:var(--field);width:36px;height:36px;flex:none;color:var(--t2)}
+.exit-rank-list {display:block}
+.exit-rank-list .exit-item:last-child {border:0;padding-bottom:4px}
+.exit-rank-list .exit-val {font-size:16px;flex:0 1 auto;max-width:48%}
+.exit-rank-list .exit-sub-txt,.rec-foot{font-size:12px}
+.rec-cta {grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.btn-hero {font-size:14px;gap:6px}
+.btn-hero.primary {background:#216fe0}
+.btn-hero:disabled {background:#e7ecf3;color:#657086;cursor:default}
+#homePresetRow,#presetRow {display:flex;justify-content:space-between;gap:6px;margin-top:8px}
+#homePresetRow .chip,#presetRow .chip {min-height:38px;font-size:13px;flex:1;padding:7px 4px}
+.sp-details {border-top:1px solid var(--line);margin-top:16px}
+.sp-details summary,.feed-card summary,.sp-log summary {font-size:15px;cursor:pointer;font-weight:740;color:var(--blue-strong);padding:13px 0}
+.sp-details summary {padding-bottom:0}
+.sp-details[open] summary {padding-bottom:14px}
+.sp-fields {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sp-input,.sp-form label {display:grid;gap:6px;font-weight:680;font-size:13px;color:var(--t2)}
+.sp-input input,.sp-form input:not([type=checkbox]),.sp-form select {background:#f3f6fa;width:100%;min-width:0;min-height:46px;padding:10px 12px;border:1px solid #dae3ef;border-radius:12px;font-size:16px;color:var(--t1)}
+.sp-input input:invalid {outline:1px solid var(--red)}
+.sp-help+.ctl-row,.ctl-row+.sp-fields {margin-top:14px}
+.sp-answer {margin-top:14px}
+.sp-form {display:grid;gap:16px;background:white;border-radius:20px;padding:18px;margin:0}
+.sp-form .sp-check {display:flex;align-items:center;gap:8px;cursor:pointer;min-height:36px;font-size:14px}
+.sp-check input {width:20px;height:20px;accent-color:var(--blue)}
+.sp-plan-head h2 {font-size:18px;letter-spacing:-.025em}
+.sp-plan-head span {font-size:12px;color:#325d99;font-weight:680}
+.sp-plan {background:#fff; border-radius:16px;padding:16px 16px 10px;margin-top:12px}
+.sp-actions {gap:10px;justify-content:start; margin-top:6px}
+.sp-link,.sp-remove {min-height:40px; color:var(--blue-strong);font-size:13px; font-weight:730;text-align:left}
+.sp-remove {color:var(--t2)}
+.sp-log summary {font-size:14px}
+.feed-card summary {color:var(--t1);font-size:16px;padding:3px 0}
+.feed-card button {display:block}
+#homeAlertSec,#homeFeedSec {margin-top:14px}
+@media (min-width:760px){
+  .sp-split {display:grid;grid-template-columns:1fr 1.14fr; gap:26px}
+  .sp-right {border-top:0;border-left:1px solid var(--line);padding:0 0 0 26px;margin:0}
+  .sp-sum {flex-direction:column;align-items:start;gap:0}
+  .sp-sum button {font-size:32px}
+  .sp-left .sp-controls {margin-top:22px}
+  .sp-plan {padding:18px 20px}
+  .hero-rec {padding:26px}
+  .sp-modes {margin-bottom:22px}
+  .exit-hero .rec-cta {grid-template-columns:1fr 1.14fr;gap:26px}
+  .sp-fields {grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:420px){
+  .hero-rec {padding:18px 16px}
+  .sp-controls .seg-btn {padding:7px}
+  .btn-hero {font-size:13px}
+  .btn-hero svg {width:18px}
+}
+@media(max-width:370px){
+  .sp-controls .seg-btn {padding:6px;font-size:12px}
+  .sp-controls .token-icon,.rec-cta svg {display:none}
+  #homePresetRow .chip,#presetRow .chip {font-size:12px}
+}
+
+.sp-product {width:100%; margin-top:10px; text-align:left}

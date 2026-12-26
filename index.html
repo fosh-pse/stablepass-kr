@@ -2,9 +2,15 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<script>
+if (navigator.serviceWorker?.controller) {
+  navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), {once:true})
+}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>스테이블패스 — 원화로 뺄까, 카드로 쓸까?</title>
-<meta name="description" content="이미 보유한 USDC·USDT·해외 달러, 원화로 뺄까 카드로 쓸까? 업비트 매도→원화, 스테이블코인 카드 직결, 트래블카드 0% 기준선, 일반 해외 신용카드까지 네 가지 방법을 USD·KRW 통화 토글과 캐시백 포함/수수료만 토글로 3초에 비교해요. 한국에서 되는 카드 15종 상태 실측, 오늘 바뀐 것(약관·규제 D-day), 송금 전 3초 체크, 오늘의 3분 한 입 학습을 무료로 제공해요. 비수탁 · 지갑 연결·송금·환전·발급 기능 없음.">
+<meta name="description" content="보유한 USDC·USDT 결제 비용과 원화 수령액을 계산하고, 이 기기에 일정을 저장해 예상과 실제 금액을 비교해요.">
 <meta name="keywords" content="스테이블패스, StablePass, USDC, USDT, 김프, 테더 프리미엄, 업비트 매도, 스테이블코인 카드, 트래블카드, 캐시백, 환율, 해외결제, ether.fi, KAST, Bitget, COCA, Tria, Solid, Travel Rule, GENIUS Act, 오입금, 오늘의 3분 한 입, DeFi">
 <meta name="author" content="StablePass">
 <meta name="robots" content="index,follow">
@@ -22,12 +28,12 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="스테이블패스 StablePass">
 <meta property="og:title" content="스테이블패스 — 원화로 뺄까, 카드로 쓸까?">
-<meta property="og:description" content="이미 보유한 USDC·USDT·해외 달러, 원화로 뺄까 카드로 쓸까? 네 가지 방법을 USD·KRW 토글로 3초에. 비수탁 무료 정보 도구.">
+<meta property="og:description" content="보유한 USDC·USDT 결제 비용과 원화 수령액을 계산하고, 이 기기에 일정을 저장해 예상과 실제 금액을 비교해요.">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="스테이블패스 — 원화로 뺄까, 카드로 쓸까?">
-<meta name="twitter:description" content="보유한 USDC·USDT, 원화로 뺄까 카드로 쓸까 — 통화·금액 넣고 3초에 손익 비교 (비수탁 · 무료 정보 도구).">
+<meta name="twitter:description" content="보유한 USDC·USDT 결제 비용과 원화 수령액을 계산하고, 이 기기에 일정을 저장해 예상과 실제 금액을 비교해요.">
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -41,7 +47,7 @@
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "Any (Web)",
   "inLanguage": ["ko", "en"],
-  "description": "이미 보유한 USDC·USDT·해외 달러를 원화로 뺄지 카드로 쓸지 비교하는 비수탁(Non-custodial) 무료 정보 도구.",
+  "description": "보유한 USDC·USDT 결제 비용과 원화 수령액을 계산하고, 이 기기에 일정을 저장해 예상과 실제 금액을 비교해요.",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
   "author": { "@type": "Organization", "name": "StablePass" },
   "isAccessibleForFree": true
@@ -83,7 +89,7 @@
     <section class="panel" id="panel-home" role="tabpanel" aria-labelledby="tab-home">
       <div class="identity" id="homeIdentity">
         <div class="id-badges">
-          <span class="id-key" data-i18n="home.key">USDC · USDT · 해외 달러</span>
+          <span class="id-key" data-i18n="home.key">USDC · USDT</span>
         </div>
         <h1 class="id-line" data-i18n-html="home.identity">내 코인, 원화로 뺄까 <b class="id-hl">카드로 쓸까?</b></h1>
       </div>
@@ -91,12 +97,6 @@
       <!-- 수단별 비교 카드 (Conclusion First) — rendered by app.js -->
       <div id="homeHero"></div>
 
-      <!-- 오늘 바뀐 것 피드 -->
-      <section class="sec" id="homeFeedSec">
-        <div class="card feed-card" id="homeFeed"></div>
-      </section>
-
-      <!-- Opt-in 알림 진입 카드 -->
       <section class="sec" id="homeAlertSec">
         <div class="card alert-card" id="homeAlertCard"></div>
       </section>
@@ -114,13 +114,13 @@
           </button>
           <button type="button" class="qk qk-safety" data-go="safety">
             <span class="qk-head">
-              <span class="qk-label" data-i18n="home.qk2">송금 전 3초 체크</span>
+              <span class="qk-label" data-i18n="home.qk2">보내기 전 확인</span>
               <span class="qk-ico green" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3l7 3v6c0 4.2-2.9 7.2-7 8.6C7.9 19.2 5 16.2 5 12V6l7-3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 12.2l2.1 2.1L15.2 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
             </span>
             <span class="qk-val qk-val-txt" data-i18n="home.qk2Val">트래블룰·오입금</span>
-            <span class="qk-sub" data-i18n="home.qk2Sub">보내기 전 체크리스트 5가지 · 2027-02-19 전건 확대</span>
+            <span class="qk-sub" data-i18n="home.qk2Sub">거래소·개인지갑별 확인 항목</span>
             <span class="qk-go" aria-hidden="true">›</span>
           </button>
         </div>
@@ -128,21 +128,24 @@
         <div class="qk-flow-card" id="homeFlowCard">
           <div class="qk-flow-head">
             <strong data-i18n="home.qk3Title">처음 오셨나요? 스테이블코인 카드 4단계 결제 흐름도</strong>
-            <span class="qk-flow-sub" data-i18n="home.qk3Sub">코인 확보·이체 → 카드 승인 → 즉시 변환·정산 → 캐시백·과세</span>
+            <span class="qk-flow-sub" data-i18n="home.qk3Sub">코인 준비 → 승인 → 매입·정산 → 청구 확인</span>
           </div>
           <div class="mini-flow" role="list">
             <div class="mini-flow-step" role="listitem"><span class="mf-n">1</span><span class="mf-t" data-i18n-html="flow.s1">코인 확보<br>· 이체</span></div>
             <div class="mini-flow-step" role="listitem"><span class="mf-n">2</span><span class="mf-t" data-i18n-html="flow.s2">카드 결제<br>· 승인</span></div>
-            <div class="mini-flow-step" role="listitem"><span class="mf-n">3</span><span class="mf-t" data-i18n-html="flow.s3">즉시 변환<br>· 정산</span></div>
-            <div class="mini-flow-step" role="listitem"><span class="mf-n">4</span><span class="mf-t" data-i18n-html="flow.s4">캐시백<br>· 과세·신고</span></div>
+            <div class="mini-flow-step" role="listitem"><span class="mf-n">3</span><span class="mf-t" data-i18n-html="flow.s3">매입<br>· 정산</span></div>
+            <div class="mini-flow-step" role="listitem"><span class="mf-n">4</span><span class="mf-t" data-i18n-html="flow.s4">청구<br>· 보상 확인</span></div>
           </div>
-          <button type="button" class="qk-flow-cta" id="homeFlowCta" data-go="cards" data-open="ccFaq">
+          <button type="button" class="qk-flow-cta" id="homeFlowCta" data-go="cards" data-open="ccFlow">
             <span data-i18n="home.flowCta">결제 흐름 자세히 &amp; FAQ 보기</span> <span aria-hidden="true">→</span>
           </button>
         </div>
       </section>
 
       <!-- ☕ 오늘의 3분 한 입 · daily micro-learning card -->
+      <section class="sec" id="homeFeedSec">
+        <div class="card feed-card" id="homeFeed"></div>
+      </section>
       <section class="sec" id="homeLearnSec">
         <div class="card learn-card" id="homeLearnCard">
           <div class="lc-head">
@@ -166,7 +169,7 @@
     <section class="panel" id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
       <div class="page-head">
         <h1 data-i18n="compare.title">결제·환전 비교</h1>
-        <p data-i18n="compare.sub">같은 금액이라도 달러로 낼 때와 원화로 낼 때 답이 달라져요. 통화를 바꿔 보세요.</p>
+        <p data-i18n="compare.sub">청구 금액이나 보유 수량을 넣고 내 수수료에 맞춰 보세요.</p>
       </div>
 
       <div class="seg seg-main" id="compareSeg" role="tablist" aria-label="비교 보기 전환" data-i18n-aria="compare.segAria">
@@ -178,49 +181,21 @@
       <!-- ---------- Seg A · 결제·환전 비교 ---------- -->
       <div class="cseg-panel" id="cseg-cost">
         <section class="card" id="amountCard">
-          <label for="amountInput" class="card-lead" data-i18n="compare.amountLabel">결제·출금 금액 (USD)</label>
+          <div id="spModes"></div>
+          <label for="amountInput" class="card-lead" id="spLabel"></label>
           <div class="amt-row big">
-            <span class="dollar-sign" aria-hidden="true">$</span>
-            <input type="text" id="amountInput" inputmode="decimal" value="100" autocomplete="off" aria-label="금액 (달러)" data-i18n-aria="compare.amountAria">
+            <span class="dollar-sign" id="spUnit" aria-hidden="true">$</span>
+            <input type="text" inputmode="decimal" id="amountInput" value="100" autocomplete="off" maxlength="19">
           </div>
-          <div class="chips presets" id="presetRow">
-            <button type="button" class="chip preset" data-usd="10">$10</button>
-            <button type="button" class="chip preset active" data-usd="100">$100</button>
-            <button type="button" class="chip preset" data-usd="1000">$1,000</button>
-            <button type="button" class="chip preset" data-usd="5000">$5,000</button>
-          </div>
-          <div class="exit-ctl" id="exitCtl">
-            <div class="ctl-row">
-              <span class="ctl-label" data-i18n="compare.ctlCur">청구 통화</span>
-              <div class="seg small" id="exitCurSeg" role="group" aria-label="청구 통화" data-i18n-aria="compare.ctlCur">
-                <button type="button" class="seg-btn active" data-exit-cur="USD">USD</button>
-                <button type="button" class="seg-btn" data-exit-cur="KRW">KRW</button>
-              </div>
-            </div>
-            <div class="ctl-row">
-              <span class="ctl-label" data-i18n="compare.ctlCb">캐시백</span>
-              <div class="seg small" id="cbSeg" role="group" aria-label="캐시백 반영" data-i18n-aria="compare.ctlCbAria">
-                <button type="button" class="seg-btn active" data-cb="inc" data-i18n="compare.cbInc">캐시백 포함</button>
-                <button type="button" class="seg-btn" data-cb="fee" data-i18n="compare.cbFee">수수료만</button>
-              </div>
-            </div>
-            <div class="ctl-row">
-              <span class="ctl-label" data-i18n="compare.ctlCoin">보유 코인</span>
-              <div class="seg small" id="coinSeg" role="group" aria-label="보유 코인" data-i18n-aria="compare.ctlCoin">
-                <button type="button" class="seg-btn active" data-coin="usdc">USDC</button>
-                <button type="button" class="seg-btn" data-coin="usdt">USDT</button>
-              </div>
-            </div>
-          </div>
-          <div id="compareValueHint" class="amt-hint"></div>
-          <p class="rail-hint" data-i18n="compare.railHint">수단을 누르면 항목별 분해·조건·공식 출처와 확인일이 열려요.</p>
+          <div class="chips presets" id="presetRow"></div>
+          <div class="exit-ctl" id="exitCtl"></div>
+          <details class="sp-details" id="spFees">
+            <summary data-i18n="compare.fees">이전비·수수료·보상 설정</summary>
+            <div id="spSettings"></div>
+          </details>
         </section>
-
         <div id="exitAnswer"></div>
-        <div id="exitList" class="rail-list"></div>
-        <div id="exitCardsWrap"></div>
         <div id="exitTransparency"></div>
-        <div id="exitCaveats"></div>
       </div>
 
       <!-- ---------- Seg B · 김프 · 타이밍 ---------- -->
@@ -231,8 +206,8 @@
 
         <section class="sec" id="pegSec">
           <div class="sec-head">
-            <h2 data-i18n="home.pegTitle">스테이블코인 안전 신호등</h2>
-            <p data-i18n="home.pegSub">1달러에 얼마나 가까운지 실시간으로 봐요</p>
+            <h2 data-i18n="home.pegTitle">1달러와 얼마나 차이 날까요?</h2>
+            <p data-i18n="home.pegSub">거래소에 따라 가격이 달라요.</p>
           </div>
           <div class="grid-2" id="pegCards"></div>
         </section>
@@ -240,10 +215,10 @@
         <section class="sec">
           <div class="card" id="targetCard">
             <div class="card-head">
-              <h3 data-i18n="target.title">내 관심 목표 알림</h3>
-              <span class="save-pill" id="targetSaved" data-i18n="target.saved">저장됨</span>
+              <h3 data-i18n="target.title">USDC 가격 차이 알림</h3>
+              <span class="save-pill" id="targetSaved" data-i18n="target.saved">미설정</span>
             </div>
-            <p class="card-lead" data-i18n="target.desc">국내 가격 차이(김프)가 이 값 이하로 내려오면 초록색으로 알려드려요.</p>
+            <p class="card-lead" data-i18n="target.desc">USDC 국내 가격 차이가 목표 이하일 때 표시해요.</p>
             <div class="target-row">
               <button type="button" class="step-btn" id="targetMinus" aria-label="목표 낮추기" data-i18n-aria="target.minusAria">−</button>
               <div class="target-value"><span id="targetVal">0.0%</span><small data-i18n="target.below">이하일 때</small></div>
@@ -251,8 +226,8 @@
             </div>
             <input type="range" id="targetRange" min="-1" max="3" step="0.1" value="0" aria-label="목표 김프 (%)" data-i18n-aria="target.rangeAria">
             <div class="range-ends"><span data-i18n="target.endLeft">−1.0% (역프)</span><span data-i18n="target.endRight">+3.0%</span></div>
-            <div id="targetStatus"></div>
-            <p class="caveat" data-i18n="target.note">이 앱은 별도 푸시 서버를 운영하지 않아요. 목표는 이 브라우저에만 저장되고, 앱을 열 때마다 조건을 바로 확인해 초록색으로 표시해 드려요.</p>
+            <div id="targetStatus" aria-live="polite"></div>
+            <p class="caveat" data-i18n="target.note">목표는 이 브라우저에만 저장해요. 앱을 열고 시세를 새로 확인할 때만 표시하며 푸시는 보내지 않아요.</p>
           </div>
         </section>
 
@@ -261,7 +236,7 @@
             <div class="card-head">
               <div>
                 <h3 data-i18n="chart.title">국내 가격 차이 추이</h3>
-                <p class="card-sub" data-i18n="chart.sub">공개 API로 매시간 실제 수집한 데이터예요</p>
+                <p class="card-sub" data-i18n="chart.sub">매시간 수집을 시도해요. 빈 구간은 건너뛰어요.</p>
               </div>
               <div class="seg small" id="rangeSeg" role="group" aria-label="기간 선택" data-i18n-aria="chart.rangeAria">
                 <button type="button" class="seg-btn active" data-range="all" data-i18n="chart.all">전체</button>
@@ -290,26 +265,26 @@
 
         <section class="sec">
           <button type="button" class="btn-soft" id="timingCardCta" data-go="cards" data-filter="verified">
-            <span data-i18n="timing.cardCta">한국 발급 확인 카드 보기</span> <span aria-hidden="true">→</span>
+            <span data-i18n="timing.cardCta">카드별 이용 조건 보기</span> <span aria-hidden="true">→</span>
           </button>
         </section>
       </div>
     </section>
 
     <!-- ===================================================== -->
-    <!-- TAB 3 · CARDS — 한국에서 되는 카드 실측 (15종)           -->
+    <!-- TAB 3 · CARDS — 카드별 이용 조건 (15종)           -->
     <!-- ===================================================== -->
     <section class="panel" id="panel-cards" role="tabpanel" aria-labelledby="tab-cards" hidden>
       <div class="page-head">
-        <h1 data-i18n="cards.title">한국에서 되는 카드 실측</h1>
-        <p data-i18n="cards.sub">한국 거주자 발급 가능 여부를 6단계 상태 배지와 확인일로 보여 드려요</p>
-        <div class="cc-disclaim" data-i18n="cards.disclaim">외부 공식 발급처로 이동 (당사는 발급·중개·레퍼럴 없음 · 정보 비교 목적)</div>
+        <h1 data-i18n="cards.title">한국 거주자 카드 이용 조건</h1>
+        <p data-i18n="cards.sub">공개 자료를 기준으로 분류했어요. 실제 발급과 사용 가능 여부는 발급사에서 확인하세요.</p>
+        <div class="cc-disclaim" data-i18n="cards.disclaim">표시된 비용과 혜택은 조건부입니다. 공식 안내에서 최신 조건을 확인하세요.</div>
       </div>
 
       <!-- Why a stablecoin card: compact comparison strip (above filters) -->
       <section class="cc-why" id="ccWhy" aria-labelledby="ccWhyTitle">
         <div class="cc-why-head">
-          <h2 class="cc-why-title" id="ccWhyTitle" data-i18n="cards.why.title">왜 스테이블코인 카드인가?</h2>
+          <h2 class="cc-why-title" id="ccWhyTitle" data-i18n="cards.why.title">카드마다 어떤 비용이 다를까요?</h2>
           <p class="cc-why-sub" data-i18n="cards.why.sub">일반 카드 vs 트래블카드 vs 스테이블코인 카드</p>
         </div>
         <div class="cc-why-table" role="table" aria-label="결제수단 비교" data-i18n-aria="cards.why.tableAria">
@@ -327,9 +302,9 @@
           </div>
           <div class="cc-why-row" role="row">
             <span class="cc-why-rh" role="rowheader" data-i18n="cards.why.rFee">환전·캐시백</span>
-            <span role="cell" data-i18n="cards.why.d1">해외 수수료 1~2%</span>
-            <span role="cell" data-i18n="cards.why.d2">환전 0~1%·캐시백</span>
-            <span role="cell" class="on" data-i18n="cards.why.d3">USD 0% FX·캐시백 0~3%</span>
+            <span role="cell" data-i18n="cards.why.d1">브랜드·해외 비용</span>
+            <span role="cell" data-i18n="cards.why.d2">환전 조건</span>
+            <span role="cell" class="on" data-i18n="cards.why.d3">전환·이전비</span>
           </div>
           <div class="cc-why-row" role="row">
             <span class="cc-why-rh" role="rowheader" data-i18n="cards.why.rLimit">한계·주의</span>
@@ -339,16 +314,16 @@
           </div>
         </div>
         <div class="cc-cost-strip" id="ccCostStrip">
-          <div class="cc-cost-line"><b data-i18n="cards.cost.l1k">일반 해외 신용카드</b><span data-i18n="cards.cost.l1v">약 2% (브랜드 1% + 해외서비스 0.2% + 환율 스프레드)</span></div>
-          <div class="cc-cost-line"><b data-i18n="cards.cost.l2k">트래블카드</b><span data-i18n="cards.cost.l2v">원화 충전 0% 기준선 · 캐시백 0~0.5%</span></div>
-          <div class="cc-cost-line"><b data-i18n="cards.cost.l3k">스테이블코인 카드</b><span data-i18n="cards.cost.l3v">USD 결제 0% FX + 캐시백 · 원화 결제 시 FX 1.5~1.7%</span></div>
+          <div class="cc-cost-line"><b data-i18n="cards.cost.l1k">일반 해외 신용카드</b><span data-i18n="cards.cost.l1v">해외 결제 수수료와 매입일 환율 확인</span></div>
+          <div class="cc-cost-line"><b data-i18n="cards.cost.l2k">트래블카드</b><span data-i18n="cards.cost.l2v">환전 우대 통화와 한도 확인</span></div>
+          <div class="cc-cost-line"><b data-i18n="cards.cost.l3k">스테이블코인 카드</b><span data-i18n="cards.cost.l3v">이전비·전환율·보상 지급 조건 확인</span></div>
         </div>
         <details class="cc-why-more" id="ccWhyMore">
           <summary data-i18n="cards.why.more">자세히 보기 ▾</summary>
           <div class="cc-why-body">
             <p data-i18n-html="cards.why.when1"><b>트래블카드가 유리할 때</b> — 원화만으로 새로 충전하거나, 환전 수수료 0%·ATM 인출이 필요하거나, 코인 가격 변동과 해외 VASP 규제 리스크를 피하고 싶을 때.</p>
             <p data-i18n-html="cards.why.when2"><b>스테이블코인 카드가 유리할 때</b> — 이미 USDC·USDT를 보유했거나, 달러 결제 비중이 높고 1~3% 캐시백·비수탁 구조 같은 카드 고유 혜택을 실제로 쓸 때.</p>
-            <p data-i18n-html="cards.why.when3"><b>둘 다 손해인 구간</b> — 캐시백 한도를 넘거나 원화 결제에 FX 1.5~1.7%가 붙으면 일반 카드·트래블카드보다 비쌀 수 있어요. 결제 전 ‘비교’ 탭에서 통화를 KRW로 바꿔 확인하세요.</p>
+            <p data-i18n-html="cards.why.when3">원화 청구 때는 전환비와 환전비가 겹칠 수 있어요. 사용 중인 카드의 수수료를 비교 탭에 입력해 보세요.</p>
             <p class="cc-why-note" data-i18n="cards.why.note">이 앱은 어떤 카드도 추천하지 않아요. 조건은 2026-12-26 공개 자료 기준이며 카드사 최종 안내가 우선합니다.</p>
           </div>
         </details>
@@ -356,7 +331,7 @@
 
       <div class="chips cc-filters" id="cardFilters" role="group" aria-label="카드 상태 필터" data-i18n-aria="cards.filterAria">
         <button type="button" class="chip active" data-cfilter="all" data-i18n="cards.fAll">전체</button>
-        <button type="button" class="chip" data-cfilter="verified" data-i18n="cards.fVerified">확인 가능</button>
+        <button type="button" class="chip" data-cfilter="verified" data-i18n="cards.fVerified">지원 근거</button>
         <button type="button" class="chip" data-cfilter="conditional" data-i18n="cards.fConditional">조건부</button>
         <button type="button" class="chip" data-cfilter="restricted" data-i18n="cards.fRestricted">제한</button>
         <button type="button" class="chip" data-cfilter="conflict" data-i18n="cards.fConflict">출처 상충</button>
@@ -373,7 +348,7 @@
         <summary>
           <span class="cc-acc-text">
             <span class="cc-acc-t" data-i18n="cards.flow.title">스테이블코인 카드 결제 흐름 (4단계)</span>
-            <span class="cc-acc-s" data-i18n="cards.flow.sub">코인 확보·이체 → 카드 결제·승인 → 즉시 변환·가맹점 정산 → 캐시백 정산·과세·신고</span>
+            <span class="cc-acc-s" data-i18n="cards.flow.sub">코인 준비 → 카드 승인 → 매입·정산 → 청구 확인</span>
           </span>
         </summary>
         <div class="acc-body">
@@ -382,32 +357,32 @@
             <span class="cc-flow-num" aria-hidden="true">1</span>
             <div class="cc-flow-body">
               <strong class="cc-flow-t" data-i18n="cards.flow.t1">코인 확보·이체</strong>
-              <p class="cc-flow-d" data-i18n="cards.flow.d1">보유한 USDC·USDT를 카드사·지갑으로 이체하거나, 거래소에서 원화로 사서 보내요. 비수탁 카드는 내 지갑의 코인이 그대로 결제에 쓰여요. 거래소 출금 수수료와 김프가 여기서 붙어요.</p>
-              <p class="cc-flow-pm"><span class="cc-flow-pm-tag" data-i18n="cards.flow.pmTag">확인 포인트</span> <span data-i18n="cards.flow.p1">이 단계 비용이 결과를 바꿔요 — 테더 프리미엄(+0.73% 예시)·거래소 출금 수수료(USDC Solana 0.7, USDT Tron 0 등, 2026-10 조사)를 ‘비교’ 탭에서 확인하세요.</span></p>
+              <p class="cc-flow-d" data-i18n="cards.flow.d1">카드가 지원하는 코인과 네트워크를 확인해요. 미리 충전하는 카드와 결제 때 지갑에서 차감하는 카드가 있어요.</p>
+              <p class="cc-flow-pm"><span class="cc-flow-pm-tag" data-i18n="cards.flow.pmTag">확인 포인트</span> <span data-i18n="cards.flow.p1">출금 수수료와 네트워크 비용을 중복해서 넣지 마세요.</span></p>
             </div>
           </div>
           <div class="cc-flow-step" role="listitem">
             <span class="cc-flow-num" aria-hidden="true">2</span>
             <div class="cc-flow-body">
               <strong class="cc-flow-t" data-i18n="cards.flow.t2">카드 결제·승인</strong>
-              <p class="cc-flow-d" data-i18n="cards.flow.d2">Visa·Mastercard 가맹점에서 결제하면 그 금액만큼 코인·잔액이 차감돼요. USD로 청구되면 FX 0%인 카드가 많고, 원화로 청구되면 FX 0.5~1.7%가 붙어요.</p>
-              <p class="cc-flow-pm"><span class="cc-flow-pm-tag" data-i18n="cards.flow.pmTag">확인 포인트</span> <span data-i18n="cards.flow.p2">같은 $100이라도 청구 통화가 USD면 캐시백이 그대로 남고, KRW면 FX가 캐시백을 먹어요. ‘비교’ 탭의 USD | KRW 토글로 바로 확인할 수 있어요.</span></p>
+              <p class="cc-flow-d" data-i18n="cards.flow.d2">카드망을 통해 승인 요청이 전달돼요. 발급사는 한도와 잔액, 이상거래 여부 등을 확인해요.</p>
+              <p class="cc-flow-pm"><span class="cc-flow-pm-tag" data-i18n="cards.flow.pmTag">확인 포인트</span> <span data-i18n="cards.flow.p2">승인 금액과 나중에 청구되는 금액이 다를 수 있어요.</span></p>
             </div>
           </div>
           <div class="cc-flow-step" role="listitem">
             <span class="cc-flow-num" aria-hidden="true">3</span>
             <div class="cc-flow-body">
-              <strong class="cc-flow-t" data-i18n="cards.flow.t3">즉시 변환·가맹점 정산</strong>
-              <p class="cc-flow-d" data-i18n="cards.flow.d3">결제 승인 시점에 코인을 법정화폐로 바꿔 가맹점에는 현지 통화로 정산돼요. 온체인 확정이 수초~수분이라 T+0~T+1 정산이 가능하고, 기존 카드 정산(T+2~T+3 영업일)과 달라요.</p>
-              <p class="cc-flow-pm"><span class="cc-flow-pm-tag" data-i18n="cards.flow.pmTag">확인 포인트</span> <span data-i18n="cards.flow.p3">인터체인지 요율은 공개 자료가 없어요(미확인). 카드사가 인터체인지만으로 2~3% 캐시백을 지탱하기 어렵고, FX 스프레드·담보 대출 이자(Borrow)·유료 멤버십에서 원가를 회수하는 구조예요.</span></p>
+              <strong class="cc-flow-t" data-i18n="cards.flow.t3">매입과 가맹점 정산</strong>
+              <p class="cc-flow-d" data-i18n="cards.flow.d3">코인 전환 시점은 상품마다 달라요. 매입사는 계약 조건에 따라 가맹점에 정산해요.</p>
+              <p class="cc-flow-pm"><span class="cc-flow-pm-tag" data-i18n="cards.flow.pmTag">확인 포인트</span> <span data-i18n="cards.flow.p3">블록체인 전송이 끝나도 가맹점 입금까지는 시간이 걸릴 수 있어요.</span></p>
             </div>
           </div>
           <div class="cc-flow-step" role="listitem">
             <span class="cc-flow-num" aria-hidden="true">4</span>
             <div class="cc-flow-body">
-              <strong class="cc-flow-t" data-i18n="cards.flow.t4">캐시백 정산·과세·신고</strong>
-              <p class="cc-flow-d" data-i18n="cards.flow.d4">캐시백은 토큰(ETHFI·XPL 등)이나 스테이블코인·Earn 적립으로 지급되고, 락·대기·월 캡·제외 업종이 붙어요. 해외 카드 사용은 연 $10,000을 넘으면 국세청·관세청에 통보되고, 2027년 CARF 첫 정보교환과 2027-02-19 트래블룰 전건 확대가 걸려 있어요.</p>
-              <p class="cc-flow-pm"><span class="cc-flow-pm-tag" data-i18n="cards.flow.pmTag">확인 포인트</span> <span data-i18n="cards.flow.p4">캐시백은 ‘3%’만 보지 말고 캡·지급 자산·인하 예고일을 같이 봐야 해요 — ether.fi 2027-01-08 인하, Gnosis Pay 종료(2026-12-20)처럼 조건이 바뀌면 실효 수익이 사라져요.</span></p>
+              <strong class="cc-flow-t" data-i18n="cards.flow.t4">청구·보상 확인</strong>
+              <p class="cc-flow-d" data-i18n="cards.flow.d4">명세서에서 실제 차감 수량과 수수료를 확인하세요. 결제 취소 때는 환율 차이와 보상 회수 여부도 살펴보세요.</p>
+              <p class="cc-flow-pm"><span class="cc-flow-pm-tag" data-i18n="cards.flow.pmTag">확인 포인트</span> <span data-i18n="cards.flow.p4">보상 자산과 지급일까지 확인한 후 실제 받은 금액을 비교해요.</span></p>
             </div>
           </div>
         </div>
@@ -427,23 +402,23 @@
         <div class="faq-list">
           <details class="faq-q" id="faq1">
             <summary><span class="faq-n">Q1</span><span class="faq-qt" data-i18n="cards.faq.q1">한국에서 발급되는 카드가 뭐예요?</span></summary>
-            <div class="faq-a" data-i18n-html="cards.faq.a1"><p>2026-12-26 기준 <b>한국 계정 실발급 사례가 확인된 카드는 ether.fi Cash·KAST·Bitget Wallet Card 3종</b>이에요. 공식 지원국 목록에 한국이 있지만 실발급 사례는 아직 확인되지 않은 <b>조건부 카드는 COCA·Tria·Solid</b> 3종, 출처가 갈리는 카드는 <b>Bybit</b> 1종이에요.</p><p>RedotPay는 한국 신규 발급 중단 보도(2026-09-15)가 있고, MetaMask·Coinbase·Plasma One·OKX·Ready는 한국 미지원, Gnosis Pay는 2026-12-20 종료됐어요. MoonPay Cards는 2027-01 출시 예정인 법인용 프로그램이에요. <b>‘카드’ 탭에서 상태 배지와 확인일을 함께 확인하세요.</b></p></div>
+            <div class="faq-a" data-i18n-html="cards.faq.a1"><p>지원 국가 목록과 실제 발급 사례는 서로 다른 근거예요. 거주지·본인 확인·카드 종류에 따라 결과가 달라집니다. 출처가 다르면 발급사에서 확인해 주세요.</p></div>
           </details>
           <details class="faq-q" id="faq2">
             <summary><span class="faq-n">Q2</span><span class="faq-qt" data-i18n="cards.faq.q2">캐시백 3%가 진짜인가요?</span></summary>
-            <div class="faq-a" data-i18n-html="cards.faq.a2"><p><b>조건부예요.</b> ether.fi Core 3%는 월 첫 $2,000까지·ETHFI 토큰 지급·7일 락·수동 클레임이고, 2027-01-08 신규 Core부터 지정 카테고리 3%·그 외 2%로 인하 예고예요. Bitget은 기본 2%(월 적격지출 $200 이상이면 3% Booster, 월 캡은 미확인), KAST는 1.5%·월 최대 $30이에요.</p><p>캡·지급 자산·제외 업종·인하 예고일을 빼고 ‘3%’만 보면 안 돼요. ‘비교’ 탭에서 <b>캐시백 포함 | 수수료만</b> 토글로 캐시백이 사라졌을 때의 순위도 같이 봐 주세요.</p></div>
+            <div class="faq-a" data-i18n-html="cards.faq.a2"><p>광고된 비율은 조건부예요. 업종, 월 한도, 지급 자산과 잠금 기간을 확인하세요. 비교 탭에서는 입력한 한도 안에서만 별도 계산해요.</p></div>
           </details>
           <details class="faq-q" id="faq3">
             <summary><span class="faq-n">Q3</span><span class="faq-qt" data-i18n="cards.faq.q3">원화로 결제하면 어떻게 되나요?</span></summary>
-            <div class="faq-a" data-i18n-html="cards.faq.a3"><p>카드 잔액이 달러여서 <b>FX가 붙어요.</b> ether.fi 약 1.5%, Bitget 1.7% + 전환 0.05~0.2%, KAST 0.5~1.75%예요. 그래서 KRW 결제에서는 3% 캐시백도 실효 +1.5%(ether.fi)로 줄고, Bitget은 +0.2%, KAST는 0% 안팎이에요.</p><p>원화로 낼 거라면 ‘비교’ 탭에서 청구 통화를 <b>KRW</b>로 바꿔 보세요. 같은 금액이라도 순위가 뒤집히는 걸 볼 수 있어요.</p></div>
+            <div class="faq-a" data-i18n-html="cards.faq.a3"><p>달러 기반 카드라면 환전과 전환 비용이 붙을 수 있어요. 해외 가맹점의 원화결제(DCC)는 이 계산에 포함되지 않아요.</p></div>
           </details>
           <details class="faq-q" id="faq4">
             <summary><span class="faq-n">Q4</span><span class="faq-qt" data-i18n="cards.faq.q4">세금·외환 신고는요?</span></summary>
-            <div class="faq-a" data-i18n-html="cards.faq.a4"><p>해외 카드 사용은 <b>연 $10,000을 넘으면 국세청·관세청에 통보</b>돼요. 2026-12-03부터 26개 가상자산이전업자가 국경 간 이전 내역을 한국은행에 보고하고 국세청·관세청·FIU가 공유해요. 2027년 CARF 첫 정보교환으로 해외 크립토카드 결제내역이 과세 검증에 쓰일 수 있어요.</p><p><b>2027-02-19부터는 금액과 관계없이 VASP 간 모든 이전에 송수신인 정보 전달(Travel Rule)이 적용</b>돼요. ‘안전’ 탭에서 송금 전 체크리스트로 확인하세요 — 이 앱은 세무·법률 자문이 아니에요.</p></div>
+            <div class="faq-a" data-i18n-html="cards.faq.a4"><p>거주지·거래 목적·방식에 따라 의무가 달라져요. 국경 간 가상자산 이전업자의 등록과 개인의 신고는 별개예요. 안전 탭에서 관련 법령을 확인하세요.</p></div>
           </details>
           <details class="faq-q" id="faq5">
             <summary><span class="faq-n">Q5</span><span class="faq-qt" data-i18n="cards.faq.q5">트래블카드가 있는데 굳이 왜?</span></summary>
-            <div class="faq-a" data-i18n-html="cards.faq.a5"><p>원화를 새로 충전해서 원화로 시작한다면 <b>트래블카드가 0% 기준선</b>으로 여전히 유리해요. 이 앱은 <b>‘이미 USDC·USDT를 가진 사람’이 원화로 뺄지 카드로 쓸지</b>만 비교해요.</p><p>USD 결제에서는 스테이블코인 카드가 명목 +1.5~3% 앞서고(캡·토큰·2027 인하 감안 시 지속 우위 +1~2%p), KRW 결제에서는 FX가 캐시백을 잡아먹어요. 어떤 카드도 추천하지 않아요.</p></div>
+            <div class="faq-a" data-i18n-html="cards.faq.a5"><p>보유 코인을 쓸 때의 원화 가치와 원화로 충전할 비용을 각각 비교해 보세요. 트래블카드의 환전 우대에는 한도가 있을 수 있어요.</p></div>
           </details>
         </div>
         </div>
@@ -456,24 +431,24 @@
     <section class="panel" id="panel-safety" role="tabpanel" aria-labelledby="tab-safety" hidden>
       <div class="page-head">
         <h1 data-i18n="safety.title">안전</h1>
-        <p data-i18n="safety.sub">보내기 전 3초 점검, 규제 레이더, 점검 이력을 한 곳에서 확인해요.</p>
+        <p data-i18n="safety.sub">보내기 전에 입금 조건과 주소, 적용되는 규정을 확인하세요.</p>
       </div>
 
       <section class="safety-banner" id="safetyBanner">
         <div class="sb-head">
-          <strong class="sb-title" data-i18n="safety.bannerTitle">카드 발급 전 1분 안전 점검</strong>
+          <strong class="sb-title" data-i18n="safety.bannerTitle">보내기 전 확인할 5가지</strong>
           <span class="dday-chip" id="safetyBannerProg">0 / 5</span>
         </div>
-        <p class="sb-sub" data-i18n="safety.bannerSub">아래 5가지 실수 방지 체크를 모두 확인하면 카드 발급 전 점검이 끝나요. 그다음 한국 발급 확인 카드 3종과 조건부 3종을 살펴보세요.</p>
+        <p class="sb-sub" data-i18n="safety.bannerSub">양쪽의 입출금 안내를 보며 직접 확인하세요. 점검 결과로 송금이나 카드 발급 가능 여부를 판단할 수는 없어요.</p>
         <p class="sb-note" id="safetyBannerNote"></p>
-        <button type="button" class="btn-primary sb-btn" id="safetyCardBtn" data-go="cards" data-filter="verified">
-          <span data-i18n="safety.bannerBtn">한국에서 되는 카드 보기</span> <span aria-hidden="true">→</span>
+        <button type="button" class="btn-primary sb-btn" id="safetyCardBtn" data-go="cards" data-filter="all">
+          <span data-i18n="safety.bannerBtn">카드별 이용 조건 보기</span> <span aria-hidden="true">→</span>
         </button>
       </section>
 
       <div class="sec-head sec-head-check">
-        <h2 data-i18n="check.title">보내기 전 3초 점검</h2>
-        <p data-i18n="check.sub">어디로 얼마나 보낼지 고르면 Travel Rule·오입금 체크리스트·주소 형식을 바로 확인해 드려요.</p>
+        <h2 data-i18n="check.title">송금 조건 확인</h2>
+        <p data-i18n="check.sub">보내는 곳과 받는 곳을 고르면 필요한 절차를 알려 드려요. 선택한 경로의 실제 지원 여부는 각 사업자에게 확인하세요.</p>
       </div>
 
       <section class="card" id="checkFormCard">
@@ -513,30 +488,24 @@
 
       <section class="card" id="addrCard">
         <div class="card-head">
-          <h3 data-i18n="addr.title">지갑 주소 기본 점검</h3>
+          <h3 id="addrTitle" data-i18n="addr.title">지갑 주소 형식 확인 (선택)</h3>
+          <button type="button" class="hist-clear" id="addrClearBtn" data-i18n="addr.clear">주소 지우기</button>
         </div>
-        <input type="text" id="addrInput" class="addr-input" spellcheck="false" autocomplete="off" autocapitalize="off" data-i18n-ph="addr.placeholder" placeholder="받는 주소를 붙여넣어 보세요">
-        <div id="addrResult"></div>
-        <details class="more">
-          <summary data-i18n="addr.ofacSummary">공개 제재(OFAC) 예시 목록 보기</summary>
-          <div class="more-body">
-            <p class="caveat" data-i18n="addr.ofacNote">아래 주소는 미국 OFAC 제재 명단(SDN)에 공개된 예시 일부예요. 명단은 수시로 바뀌고, 여기 없는 주소도 제재 대상일 수 있어요.</p>
-            <ul class="ofac-list" id="ofacList"></ul>
-          </div>
-        </details>
-        <p class="caveat" data-i18n="addr.caveat">이 점검은 실시간 체인 상 AML 스캔이 아니라 주소 형식 + 공개 제재 참조 체크예요 (참고용). 실제 위험도는 거래소·지갑의 AML 시스템에서 따로 확인돼요.</p>
+        <input type="text" id="addrInput" class="addr-input" aria-labelledby="addrTitle" aria-describedby="addrNote" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" data-i18n-ph="addr.placeholder" placeholder="받는 주소만 입력하세요">
+        <div id="addrResult" role="status"></div>
+        <p id="addrNote" class="caveat" data-i18n="addr.caveat">개인 키나 복구 문구는 입력하지 마세요. 주소는 저장하거나 전송하지 않아요. 소유자와 체크섬, 제재 여부, 입금 가능 여부는 확인할 수 없어요.</p>
       </section>
 
       <button type="button" id="copySummaryBtn" class="btn-primary">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <span data-i18n="copy.text">확인 요약 복사</span>
       </button>
-      <p class="center-hint" data-i18n="copy.hint">카카오톡·메신저에 붙여넣어 공유할 수 있어요 · 복사할 때마다 점검 이력에 저장돼요</p>
+      <p class="center-hint" data-i18n="copy.hint">주소·금액·사업자명은 복사하지 않아요. 간단한 이력만 새로고침 전까지 남아요.</p>
 
       <section class="sec" id="regRadarSec">
         <div class="sec-head">
           <h2 data-i18n="safety.radarTitle">규제 레이더</h2>
-          <p data-i18n="safety.radarSub">카드 결제·정산에 바로 걸리는 규제 일정과 진행 현황</p>
+          <p data-i18n="safety.radarSub">2026년 12월 26일 공개 자료 기준이에요. 이용 전 최신 규정을 확인하세요.</p>
         </div>
         <div class="card" id="regRadar"></div>
       </section>
@@ -547,7 +516,7 @@
             <h3 data-i18n="safety.histTitle">점검 이력</h3>
             <button type="button" class="hist-clear" id="historyClearBtn" data-i18n="safety.histClear">지우기</button>
           </div>
-          <p class="card-sub" data-i18n="safety.histSub">확인 요약을 복사할 때마다 이 브라우저(localStorage)에 최근 5건까지 저장돼요.</p>
+          <p class="card-sub" data-i18n="safety.histSub">주소·금액·사업자명 없이 복사한 최근 5건만 표시해요. 새로고침하면 사라져요.</p>
           <div id="checkHistoryList" class="hist-list"></div>
         </div>
       </section>
@@ -555,7 +524,8 @@
 
     <!-- ============ Footer: thin line + data status + disclaimer ============ -->
     <footer class="app-footer" id="appFooter">
-      <p class="thin-foot" data-i18n="foot.thin">비수탁 실시간 정보 비교 서비스 · 직접 발급·수탁·레퍼럴 없음 · 데이터 출처: open.er-api / Kraken / Upbit / PublicNode RPC</p>
+      <p class="thin-foot" data-i18n="foot.thin">비수탁 정보 비교 서비스 · 직접 발급·수탁·레퍼럴 없음 · 데이터 출처: open.er-api / Kraken / Upbit / PublicNode RPC</p>
+      <p class="thin-foot"><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a></p>
       <div class="card src-card">
         <h3 data-i18n="foot.srcTitle">데이터 출처 · 업데이트</h3>
         <div id="srcCard"></div>
@@ -565,7 +535,7 @@
         <summary data-i18n="foot.sources">참고 출처 보기</summary>
         <ul id="sourceLinks" class="source-links"></ul>
       </details>
-      <p class="built" data-i18n="foot.built">개인 프로젝트 · 무료 정보 도구 (Beta)</p>
+      <p class="built" data-i18n="foot.built">스테이블패스 · 무료 정보 도구</p>
     </footer>
   </main>
 
@@ -604,7 +574,7 @@
     <div class="sheet-foot" id="cardSheetFoot"></div>
   </section>
 
-  <!-- ============ Opt-in 알림 bottom sheet (데모 · localStorage) ============ -->
+  <!-- Schedule and opt-in reminders -->
   <div class="sheet-backdrop" id="alertSheetBackdrop" hidden></div>
   <section class="sheet" id="alertSheet" role="dialog" aria-modal="true" aria-labelledby="alertSheetTitle" hidden>
     <div class="sheet-grip" aria-hidden="true"></div>
@@ -633,6 +603,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
