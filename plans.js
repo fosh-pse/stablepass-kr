@@ -1,5 +1,5 @@
 import {openReconciliation, reconciliationSummary, refundExample} from './reconciliation.js'
-import {balanceText} from './holdings.js'
+import {balanceText,requiredUnits} from './holdings.js'
 import {calendarFile, defaults, estimate, nextDate, required, todayKst, validInputs} from './payments.js'
 
 const storageKey = 'stablepass.plans'
@@ -16,6 +16,12 @@ function readPlans() {
     if (Array.isArray(a) && a.every(validRow)) return a.sort((a,b)=>a.date.localeCompare(b.date))
   } catch {}
   return null
+}
+
+export function planTerms(s) {
+  const keys=s.mode==='cash'?['amount','mode','coinSel','move','moveSource','saleFee','wire']:
+    Object.keys(defaults).filter(k=>!['saleFee','wire'].includes(k))
+  return {exitCur:'USD',exitCb:'fee',...Object.fromEntries(keys.map(k=>[k,s[k]]))}
 }
 
 export function createPlanner({state, L, read, fresh, toast, scroll, legacyKey}) {
@@ -71,7 +77,7 @@ export function createPlanner({state, L, read, fresh, toast, scroll, legacyKey})
         out+='<p>'+p.date+' · '+(p.carried?L('이전 회차 기준 ','Prior estimate '):L('저장 당시 ','Saved '))+money(p.original)+'</p><p>'+L('지금 예상 ','Now ')+(now!=null?money(now)+' ('+change(Math.round(now)-Math.round(p.original))+')':L('최신 시세 미확인','Current estimate unavailable'))+'</p>'
         const units=estimate(p.s,read)?.units
         out+='<p>'+L('이전비 ','Transfer ')+p.s.move+' '+p.s.coinSel.toUpperCase()+
-          (!isCash && now!=null && units ? L(' · 필요 수량 ',' · Required ')+units.toLocaleString('en-US',{maximumFractionDigits:6})+' '+p.s.coinSel.toUpperCase():'')+'</p>'
+          (!isCash && now!=null && units ? L(' · 필요 수량 ',' · Required ')+requiredUnits(units).toLocaleString('en-US',{maximumFractionDigits:6})+' '+p.s.coinSel.toUpperCase():'')+'</p>'
         if(!isCash && now!=null && units && Number.isFinite(p.s.balance)) out+='<p>'+L('저장한 잔액 기준 · ','Saved balance · ')+balanceText(p.s,units,L)+'</p>'
         out+='<div class="sp-actions">'+button('record',L('실제 금액 입력','Record actual'),p.id)+button('edit',L('일정·알림','Edit alerts'),p.id)+button('ics',L('캘린더 파일','Calendar file'),p.id)+'</div>'
       }
@@ -102,7 +108,7 @@ export function createPlanner({state, L, read, fresh, toast, scroll, legacyKey})
         return commit(plans)
       })
     }
-    const s=p?.s || Object.fromEntries(Object.keys(defaults).map(k=>[k,state()[k]]))
+    const s=p?.s || planTerms(state())
     const cash=s.mode==='cash', method=p?.method || (cash?'cash':'stable')
     if (action==='ics') {
       const file=new Blob([calendarFile(p.id,p.date,p.remind)],{type:'text/calendar;charset=utf-8'})

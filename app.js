@@ -2,7 +2,7 @@ import {useProduct, applyGuide, snapshot, restoreProfile, walletPanel} from './h
 import {defaults, limits, switchRoute, estimate} from './payments.js';
 import {calculator, resetFees} from './calculator.js';
 import {createPlanner} from './plans.js';
-import { loadMarket, usable, upbitDelay } from './market.js';
+import { loadMarket, usable, referenceOnly, upbitDelay } from './market.js';
 
 /* =====================================================================
    스테이블패스 StablePass — app.js 스테이블패스 — 원화로 뺄까, 카드로 쓸까? (4탭 웹앱: 홈 · 비교 · 카드 · 안전)
@@ -4092,6 +4092,7 @@ import { loadMarket, usable, upbitDelay } from './market.js';
   function badgeHTML(status) {
     var map = {
       live: ['live', L('직접 조회', 'API')],
+      reference: ['cache', L('휴장 기준환율','Prior business day')],
       cache: ['cache', L('저장된 값', 'Cached')],
       history: ['cache', L('수집 기록', 'Snapshot')],
       unavailable: ['fallback', L('미확인', 'Unavailable')],
@@ -4145,13 +4146,14 @@ import { loadMarket, usable, upbitDelay } from './market.js';
   }
   function allFresh(keys) {
     return keys.length > 0 && keys.every(function (key) {
-      return usable(key, quotes[key]) && quotes[key].status === 'fresh';
+      return usable(key, quotes[key]) && quotes[key].status === 'fresh' && !(key==='fx' && referenceOnly(quotes.fx));
     });
   }
   function statusFor(keys) {
     if (!keys.length || keys.some(function (key) { return currentQuote(key) === null; })) {
       return loading && !lastUpdated ? 'loading' : 'unavailable';
     }
+    if(keys.includes('fx') && referenceOnly(quotes.fx))return 'reference';
     if (allFresh(keys)) return 'live';
     return keys.some(function (key) { return quotes[key].status === 'history'; }) ? 'history' : 'cache';
   }
@@ -5384,8 +5386,8 @@ import { loadMarket, usable, upbitDelay } from './market.js';
       L('업비트 참고 시세 ÷ (Kraken 달러 가격 × 달러 기준환율) − 1', 'Upbit price ÷ (Kraken USD price × USD/KRW) − 1') + '</code></p>' + example +
       '<p>' + L('기준환율은 일 단위로 발표해요. 두 거래소의 가격과 환율은 기준 시각이 달라요. 카드사의 적용 환율과 실제 수수료는 따로 확인하세요.',
         'The reference rate is published daily. The two exchange prices and FX rate have different timestamps. Check your card rate and fees separately.') + '</p>' +
-      '<p>' + L('최우선 매수호가는 2분, 네트워크 단가는 10분, 거래소 시세는 30분, 환율은 72시간 이내 값만 써요. API 연결이 끊기면 최대 2시간 이내의 수집 시세도 참고값으로 표시해요.',
-        'Best bids expire after 2 minutes, network quotes after 10 minutes, market quotes after 30 minutes, and reference FX after 72 hours. When a market API fails, snapshots up to two hours old can appear for reference.') + '</p>';
+      '<p>' + L('최우선 매수호가는 2분, 네트워크 단가는 10분, 거래소 시세는 30분, 환율은 원칙적으로 72시간까지 써요. ECB 휴장 시 직전 기준환율은 다음 영업일 17시(UTC) 전까지 참고용으로 보여드려요. API 연결이 끊기면 최대 2시간 이내의 수집 시세도 참고값으로 표시해요.',
+        'Best bids expire after 2 minutes, network quotes after 10 minutes, market quotes after 30 minutes, and reference FX normally after 72 hours. During ECB closures we may show the previous reference until 17:00 UTC on the next working day. When a market API fails, snapshots up to two hours old can appear for reference.') + '</p>';
   }
 
   function renderRegRadar() {
@@ -5583,6 +5585,7 @@ import { loadMarket, usable, upbitDelay } from './market.js';
     ['업비트 · 거래 수수료 산정 방식', 'Upbit · trading fee calculation', 'https://support.upbit.com/hc/ko/articles/900006143046'],
     ['업비트 · 원화와 코인 출금 수수료', 'Upbit · withdrawal fees', 'https://support.upbit.com/hc/ko/articles/900006050706'],
     ['ExchangeRate-API · USD/KRW', 'ExchangeRate-API · USD/KRW', 'https://open.er-api.com/v6/latest/USD'],
+    ['유럽중앙은행 · 휴장일','ECB · TARGET closing days','https://www.ecb.europa.eu/ecb/contacts/working-hours/html/index.en.html'],
     ['Frankfurter · 유럽중앙은행 기준환율', 'Frankfurter · ECB reference rate', 'https://api.frankfurter.dev/v2/providers/ecb/rate/usd/krw'],
     ['업비트 · 호가 조회','Upbit order book','https://docs.upbit.com/kr/reference/list-orderbooks'],
     ['Upbit ticker — KRW-USDT, KRW-USDC', 'Upbit ticker — KRW-USDT, KRW-USDC', 'https://api.upbit.com/v1/ticker?markets=KRW-USDT,KRW-USDC'],
@@ -5621,7 +5624,7 @@ import { loadMarket, usable, upbitDelay } from './market.js';
     if (currentQuote('fx') === null) return L('환율을 확인할 수 없어요', 'Rate unavailable');
     var fx = data.fx;
     if (fx.source === 'ExchangeRate-API') return fxSrcLabel(fx) + ' · ' + L('공시 ', 'published ') + fmtClock(fx.asOf);
-    return fxSrcLabel(fx) + ' · ' + L('기준일 ', 'reference date ') + new Date(fx.asOf).toISOString().slice(0, 10);
+    return fxSrcLabel(fx) + (referenceOnly(quotes.fx)?L(' · 휴장 참고값',' · closure reference'):'') + ' · ' + L('기준일 ', 'reference date ') + new Date(fx.asOf).toISOString().slice(0, 10);
   }
 
   function renderFooterStatus() {

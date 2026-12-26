@@ -48,7 +48,18 @@ test('calendar is one occurrence at 9am KST with explicit reminder opt-in',()=>{
   const plain=calendarFile('sample','2027-02-01',false)
   assert.match(plain,/DTSTART:20270201T000000Z/)
   assert.doesNotMatch(plain,/VALARM|RRULE|USDC|KRW/)
-  assert.match(calendarFile('sample','2027-02-01',true),/TRIGGER:-P1D/)
+  const alarm=calendarFile('sample','2027-02-01',true)
+  assert.match(alarm,/TRIGGER:-P1D/)
+  assert.match(alarm,/END:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n$/)
+  for(const content of [plain,alarm]){
+    const stack=[]
+    for(const line of content.split('\r\n')){
+      assert.ok(Buffer.byteLength(line)<=75)
+      if(line.startsWith('BEGIN:'))stack.push(line.slice(6))
+      if(line.startsWith('END:'))assert.equal(stack.pop(),line.slice(4))
+    }
+    assert.deepEqual(stack,[])
+  }
 })
 
 test('switching assets or destinations preserves each fee and its provenance',()=>{

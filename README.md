@@ -33,10 +33,12 @@ USDC·USDT를 보유한 사람이 카드 결제에 필요한 코인 수량과 �
 
 | 자료 | 기준과 시간 제한 |
 | --- | --- |
-| [ExchangeRate-API](https://www.exchangerate-api.com) 및 [Frankfurter](https://frankfurter.dev/) | 일 단위 달러 기준환율, 발표 시각 또는 기준일로부터 72시간 |
+| [ExchangeRate-API](https://www.exchangerate-api.com) 및 [Frankfurter](https://frankfurter.dev/) | 일 단위 달러 기준환율, 발표 시각부터 72시간. ECB는 다음 영업일 17시(UTC) 전까지 |
 | [Kraken](https://www.kraken.com/) 및 [업비트](https://upbit.com/) | 각각 조회 시각과 최근 체결 시각 기준 30분 |
 | [PublicNode](https://www.publicnode.com/) | Base·Arbitrum·Ethereum 단가, Solana 우선 수수료 표본. 조회 후 10분 |
-| 수집 기록 | 거래소 시세는 최대 2시간, 환율은 원래 기준일에서 72시간. 누락값은 그대로 둡니다. |
+| 수집 기록 | 거래소 시세는 최대 2시간, 환율은 원래 출처의 유효기간 적용. 누락값은 그대로 둡니다. |
+
+[ECB 환율](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html)은 기준일과 관측 시각을 분리합니다. [TARGET 휴장일](https://www.ecb.europa.eu/ecb/contacts/working-hours/html/index.en.html)과 주말을 건너뛰되 다음 영업일 17시 UTC 또는 144시간 중 먼저 오는 시점에 만료합니다. 17시는 지연을 감안한 앱의 기준입니다. 72시간을 넘긴 값은 휴장 참고용으로만 표시하고 자동 비교 차액, 일정 저장과 금액 알림에서 제외합니다. 수집기는 확인된 원래 기준일을 유지하며 과거 빈칸을 소급해 채우지 않습니다. 이동 휴일 목록은 2028년까지 반영했습니다.
 
 [업비트 브라우저 요청 제한](https://docs.upbit.com/kr/reference/rate-limits)을 고려해 같은 브라우저의 연속 요청 사이에는 11초를 둡니다. 체결이 오래됐을 때에는 다음 조회에서 [호가](https://docs.upbit.com/kr/reference/list-orderbooks)를 확인합니다. 최우선 매수호가는 2분만 사용하며 수량을 초과하면 일정 저장과 금액 알림을 중단합니다. 직접 입력한 국내 시세는 계산에만 사용합니다. 직접 조회에 실패하면 유효한 기기 캐시와 수집 기록을 확인합니다. 참고값은 표시를 구분하고 금액 알림과 새 일정 저장을 보류합니다. 유효한 값이 없으면 필요한 결과에 대시를 표시합니다. 네트워크 단가와 거래소 출금 수수료는 다릅니다.
 

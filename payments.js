@@ -11,9 +11,13 @@ export const limits = {
   saleFee: 100, wire: 10000000, reward: 100, cap: 10000000
 }
 
+export function holdingKey(s) {
+  return s.coinSel+'-'+s.location+(s.location==='card'?'-'+s.product:'')
+}
+
 export function switchRoute(s, key, value) {
   const route = () => s.mode + '-' + s.coinSel + (s.mode==='pay'?'-'+s.location:'')
-  const wallet = () => s.coinSel+'-'+s.location
+  const wallet = () => holdingKey(s)
   s.holdings ??= {}
   s.holdings[wallet()]=s.balance
   s.transfers ??= {}
@@ -100,6 +104,6 @@ export function calendarFile(id, date, remind, now = new Date()) {
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//StablePass//Calendar//KO',
     'BEGIN:VEVENT','UID:' + id + '-' + date + '@stablepass.local','DTSTAMP:' + stamp(now),
     'DTSTART:' + stamp(start),'DURATION:PT15M','SUMMARY:StablePass 결제 예정일 확인',
-    ...(remind ? ['BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:StablePass 결제 하루 전'] : []),
+    ...(remind ? ['BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:StablePass 결제 하루 전','END:VALARM'] : []),
     'END:VEVENT','END:VCALENDAR',''].join('\r\n')
 }

@@ -84,15 +84,40 @@ def http_json(url, timeout, payload=None):
         return json.load(response)
 
 
+# TARGET closures from https://www.ecb.europa.eu/ecb/contacts/working-hours/html/index.en.html
+# Review the moving holidays together with market.js when the calendar is extended.
+EASTER_CLOSURES = {'2026-04-03', '2026-04-06', '2027-03-26', '2027-03-29',
+                   '2028-04-14', '2028-04-17'}
+
+
+def target_open(day):
+    return (day.weekday() < 5 and day.strftime('%m-%d') not in ('01-01', '05-01', '12-25', '12-26')
+            and day.isoformat() not in EASTER_CLOSURES)
+
+
+def ecb_reference(day, reference):
+    # Date-only ECB observation. Stop at the next publication window even
+    # when the request succeeded. Never renew the old reference date.
+    stamp = dt.datetime.combine(day, dt.time.min, UTC)
+    if not target_open(day) or stamp > reference:
+        raise ValueError('invalid ECB observation date')
+    following = day + dt.timedelta(days=1)
+    while not target_open(following):
+        following += dt.timedelta(days=1)
+    if reference >= dt.datetime.combine(following, dt.time(17), UTC):
+        raise ValueError('missed ECB publication')
+    return checked_time(stamp, reference, 144)
+
+
 def fetch_fx(timeout):
     doc = http_json(FX_URL, timeout)
     if doc['base'] != 'USD' or doc['quote'] != 'KRW':
         raise ValueError('wrong FX pair')
-    # The provider gives a reference date only. Midnight UTC is a conservative
-    # freshness bound, not the publication time or an executable exchange rate.
     day = dt.date.fromisoformat(doc['date'])
-    stamp = dt.datetime.combine(day, dt.time.min, UTC)
-    return {'usd_krw': number(doc['rate']), 'fx_asof': checked_time(stamp, now(), 72),
+    rate = number(doc['rate'])
+    if not 100 <= rate <= 10000:
+        raise ValueError('invalid USD/KRW rate')
+    return {'usd_krw': rate, 'fx_asof': ecb_reference(day, now()),
             'fx_provider': 'ECB via Frankfurter'}
 
 
@@ -233,6 +258,11 @@ def history(rows):
             point[key] = None if value in ('', None) else float(value)
         for key in TIMES + ['fx_provider']:
             point[key] = row.get(key) or None
+        if point['fx_provider'] == 'ECB via Frankfurter' and point['fx_asof']:
+            point['fx_reference_only'] = (
+                dt.datetime.fromisoformat(point['ts'].replace('Z', '+00:00')) -
+                dt.datetime.fromisoformat(point['fx_asof'].replace('Z', '+00:00'))
+            ) > dt.timedelta(hours=72)
         points.append(point)
     return {
         'meta': {

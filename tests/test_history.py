@@ -75,6 +75,33 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(point['kimchi_usdt_pct'], -1)
         self.assertEqual(self.http.call_count, 9)
 
+    def test_ecb_christmas_and_easter_closures_keep_date_not_receipt_time(self):
+        for start, end in [('2026-12-24', '2026-12-28'), ('2027-03-25', '2027-03-30'),
+                           ('2027-02-05', '2027-02-08'), ('2026-12-31', '2027-01-04')]:
+            with self.subTest(day=start):
+                cutoff = dt.datetime.fromisoformat(end+'T17:00:00+00:00')
+                self.docs[h.FX_URL]['date'] = start
+                self.clock.return_value = cutoff - dt.timedelta(seconds=1)
+                self.assertEqual(h.fetch_fx(1)['fx_asof'], start+'T00:00:00Z')
+                self.clock.return_value = cutoff
+                with self.assertRaises(ValueError):
+                    h.fetch_fx(1)
+
+    def test_ecb_no_gap_for_39_hours_and_no_propagation_into_tuesday(self):
+        first = dt.datetime(2026, 12, 27, 0, 15, tzinfo=h.UTC)
+        for i in range(41):
+            self.clock.return_value = first + dt.timedelta(hours=i)
+            fx = h.fetch_fx(1)
+            self.assertEqual(fx['usd_krw'], 1400)
+            self.assertEqual(fx['fx_asof'], '2026-12-24T00:00:00Z')
+        h.update(self.folder, 1)
+        point = self.read()['points'][0]
+        self.assertTrue(point['fx_reference_only'])
+        self.assertEqual(point['fx_asof'], '2026-12-24T00:00:00Z')
+        self.clock.return_value = first + dt.timedelta(hours=48)
+        with self.assertRaises(ValueError):
+            h.fetch_fx(1)
+
     def test_invalid_data_is_not_replaced_by_a_benchmark(self):
         self.docs[h.FX_URL]['date'] = '2026-12-23'
         self.docs[h.UPBIT_URL][1]['trade_timestamp'] += 6 * 60 * 1000

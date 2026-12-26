@@ -59,3 +59,26 @@ test('profile allowlist drops bill, quotes, other wallets and invalid stored ter
   for(const bad of [{balance:'0'},{balance:-1},{product:'unknown'},{location:'card',move:1},{move:1e7},{moveSource:'other'}])
     assert.equal(restoreProfile({...p,...bad},[]),null)
 })
+
+import {requiredUnits} from '../holdings.js'
+import {planTerms} from '../plans.js'
+test('preloaded balances stay with each individual card and cash plans exclude them',()=>{
+  const s=plan()
+  switchRoute(s,'location','card')
+  useProduct(s,'etherfi')
+  s.balance=300
+  useProduct(s,'bitget')
+  assert.equal(s.balance,null)
+  useProduct(s,'etherfi')
+  assert.equal(s.balance,300)
+  switchRoute(s,'mode','cash')
+  const p=planTerms(s)
+  assert.ok(validInputs(p))
+  assert.ok(!('balance' in p || 'product' in p || 'holdings' in p))
+})
+test('required units round up consistently with the available balance',()=>{
+  const units=200/0.9999
+  assert.equal(requiredUnits(units),200.020003)
+  assert.equal(budget({balance:200.020002},units),-0.000001)
+  assert.equal(budget({balance:200.020003},units),0)
+})

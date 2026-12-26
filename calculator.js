@@ -1,4 +1,4 @@
-import { holdingsResult } from './holdings.js'
+import { holdingsResult, requiredUnits } from './holdings.js'
 import { defaults, estimate, limits, required, validInputs, differences } from './payments.js'
 
 const n = (x, digits = 2) => x.toLocaleString('en-US',{maximumFractionDigits:digits})
@@ -29,7 +29,7 @@ export function calculator(s, L, read, status, time, info={}) {
   const pct=x=>x==null?unknown:x+'%'
   const move=s.move==null?unknown:quantity(s.move)+(s.moveSource==='funded'?L(' (충전됨)',' (preloaded)'):s.moveSource==='example'?L(' (예시)',' (example)'):L(' (입력)',' (input)'))
   const label = {
-    manual:L('직접 입력 · 모의 계산','Manual estimate'),loading:L('조회 중','Loading'),live:L('시세 조회','Quotes loaded'),cache:L('저장 시세','Cached'),
+    reference:L('휴장 기준환율','Prior business day'),manual:L('직접 입력 · 모의 계산','Manual estimate'),loading:L('조회 중','Loading'),live:L('시세 조회','Quotes loaded'),cache:L('저장 시세','Cached'),
     history:L('수집 기록','History'),unavailable:L('시세 미확인','No quote')
   }[current]
   const warning = !c ? L('금액을 확인해 주세요.','Check the amount.')
@@ -42,6 +42,7 @@ export function calculator(s, L, read, status, time, info={}) {
     : value==null ? L('비용을 빼면 받을 수 있는 금액이 없어요.','Fees exceed the proceeds.')
     : tooLarge ? L('매수호가 잔량을 초과해요. 표시된 단가는 일부 수량에만 해당해요.','Quantity exceeds the best bid size. Indicative price only.')
     : manual ? L('입력한 단가로만 계산해요. 일정 저장과 금액 알림에는 쓰지 않아요.','Manual price. Saving and alerts are off.')
+    : underlying==='reference' ? L('ECB 휴장 전 기준환율이에요. 일정 저장과 금액 알림은 일시 중지돼요.','Prior ECB reference only. Saving and alerts are paused.')
     : current!=='live' ? L('이전 시세로 계산했어요. 일정 저장과 금액 알림을 잠시 멈췄어요.','Older quotes. Saving and alerts are paused.') : ''
   const button = (key, val, title) => '<button type="button" class="seg-btn '+(s[key]===val?'active':'')+'" data-pick="'+key+'" data-value="'+val+'" aria-pressed="'+(s[key]===val)+'">'+title+'</button>'
   const modes = '<div class="seg sp-modes">'+button('mode','pay',L('카드로 결제','Pay by card'))+button('mode','cash',L('원화로 받기','Cash out'))+'</div>'
@@ -55,7 +56,7 @@ export function calculator(s, L, read, status, time, info={}) {
   const best=ready?options[0]:null
   const diff=best?.diff
   const sub=cash ? L(quantity(s.amount)+' 매도 전 기준 · 수수료 차감 후','After fees on '+quantity(s.amount)) :
-    c?.units ? quantity(c.units)+(diff==null?'':diff===0?L(' · '+other[best.key]+'와 같아요',' · Same as '+other[best.key]):
+    c?.units ? quantity(requiredUnits(c.units))+(diff==null?'':diff===0?L(' · '+other[best.key]+'와 같아요',' · Same as '+other[best.key]):
       L(' · '+other[best.key]+'보다 '+money(Math.abs(diff))+(diff<0?' 적어요':' 더 들어요'),' · '+money(Math.abs(diff))+(diff<0?' less':' more')+' vs '+other[best.key])) :
       c?.spend ? L('이전비 제외 ','Before transfer ')+quantity(c.spend):''
   const lead = '<div class="sp-label">'+headline+'</div><div class="sp-total" aria-live="polite">'+money(value)+'</div>'+

@@ -39,6 +39,25 @@ function validValue(key, n) {
   return n > 0 && n <= 1_000_000;
 }
 
+// Keep TARGET closing dates aligned with scripts/collect_history.py.
+// https://www.ecb.europa.eu/ecb/contacts/working-hours/html/index.en.html
+const movingClosures = new Set(['2026-04-03','2026-04-06','2027-03-26','2027-03-29','2028-04-14','2028-04-17'])
+function targetOpen(ms) {
+  const d=new Date(ms), iso=d.toISOString().slice(0,10)
+  return d.getUTCDay()!==0 && d.getUTCDay()!==6 && !movingClosures.has(iso)
+    && !['01-01','05-01','12-25','12-26'].includes(iso.slice(5))
+}
+function ecbWindow(asOf,now) {
+  const day=24*HOUR
+  if(!Number.isSafeInteger(asOf)||asOf<=0||asOf%day!==0||asOf>now||now-asOf>6*day||!targetOpen(asOf))return false
+  let next=asOf+day
+  while(!targetOpen(next))next+=day
+  return now<next+17*HOUR
+}
+export function referenceOnly(quote,now=Date.now()) {
+  return (quote?.source===ECB_SOURCE || quote?.provider==='ECB via Frankfurter') && now-quote.asOf>72*HOUR
+}
+
 export function usable(key, quote, now = Date.now()) {
   if (!KEYS.includes(key) || !quote || !validValue(key, quote.value)) return false;
   const { status, source, asOf, kind } = quote;
@@ -46,6 +65,9 @@ export function usable(key, quote, now = Date.now()) {
     if (!(key in FIELDS) || source !== HISTORY) return false;
   } else if (!['fresh', 'cache'].includes(status) || !sources(key).includes(source)) {
     return false;
+  }
+  if(key==='fx' && (source===ECB_SOURCE || status==='history' && quote.provider==='ECB via Frankfurter')){
+    return ecbWindow(asOf,now)
   }
   if (kind === 'bid') {
     // A sell estimate uses only the best bid. Reject crossed or empty books,
@@ -210,6 +232,7 @@ function fromHistory(rows, key, now) {
     const captured = Date.parse(point.ts);
     if (!Number.isFinite(captured) || captured > now + 5 * MIN || asOf > captured + 5 * MIN) continue;
     const quote = { value: point[field], source: HISTORY, asOf, status: 'history' };
+    if (key==='fx' && point.fx_provider==='ECB via Frankfurter' && point.fx_asof) quote.provider=point.fx_provider;
     if (usable(key, quote, now) && (!newest || asOf > newest.asOf)) newest = quote;
   }
   return newest;

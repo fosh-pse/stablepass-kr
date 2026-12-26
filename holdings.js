@@ -1,20 +1,29 @@
-import {defaults, limits} from './payments.js'
+import {defaults, limits, holdingKey} from './payments.js'
 
 const locations=['unspecified','exchange','wallet','card']
 const number=x=>x.toLocaleString('en-US',{maximumFractionDigits:6})
 const locationText=L=>[L('선택 안 함','Not set'),L('거래소','Exchange'),L('개인 지갑','Wallet'),L('이미 충전','Preloaded')]
 const balanceOK=x=>Number.isFinite(x)&&x>=0&&x<=1e9
 
+export function requiredUnits(units) {
+  return Math.ceil(units*1e6-Number.EPSILON*units*2e6)/1e6
+}
+
 export function budget(s,units) {
   if(!balanceOK(s.balance)||!Number.isFinite(units)||units<=0) return null
   // Quote requirements to a full millionth without overstating an available balance.
-  const needed=Math.ceil(units*1e6-Number.EPSILON*units*2e6)
+  const needed=Math.round(requiredUnits(units)*1e6)
   return (Math.round(s.balance*1e6)-needed)/1e6
 }
 
 export function useProduct(s,id) {
   if(id===s.product)return
+  if(s.location==='card') {
+    s.holdings??={}
+    s.holdings[holdingKey(s)]=s.balance
+  }
   s.product=id
+  if(s.location==='card')s.balance=s.holdings[holdingKey(s)]??null
   s.rateGuide=''
   s.conversion=id?null:defaults.conversion
   s.fxFee=id?null:defaults.fxFee
