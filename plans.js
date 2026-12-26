@@ -50,10 +50,10 @@ export function createPlanner({state, L, read, fresh, toast, scroll, legacyKey})
     const today=todayKst(), tomorrow=todayKst(Date.now()+86400000)
     const active=plans.filter(p=>!p.done)
     const week=active.filter(p=>p.date>=today && p.date<=todayKst(Date.now()+6*86400000) && p.method!=='cash')
-    const weekTotal=week.reduce((sum,p)=>sum+p.original,0)
+    const weekTotal=week.reduce((sum,p)=>sum+Math.round(p.original),0)
     let html='<div class="sp-plan-head"><h2>'+L('내 결제와 정산','My plans')+'</h2><span>'+L('이 기기에만 저장','On this device')+'</span></div>'
     if (!plans.length) html+='<p class="sp-help">'+L('일정을 저장하면 결제일까지 남은 날과 예상 비용을 볼 수 있어요. 나중에 실제 청구액과 비교해 보세요.','Save a date to track cost changes and compare your final bill.')+'</p>'
-    if (week.length) html+='<p class="sp-help">'+L('오늘부터 7일간 결제 예정 '+week.length+'건 · 저장 당시 ','Next 7 days · '+week.length+' payments · original estimate ')+money(weekTotal)+'</p>'
+    if (week.length) html+='<p class="sp-help">'+L('오늘부터 7일간 결제 예정 '+week.length+'건 · 저장 기준 ','Next 7 days · '+week.length+' payments · original estimate ')+money(weekTotal)+'</p>'
     html+=plans.map(p=>{
       const now=price(p), isCash=p.method==='cash', days=Math.round((Date.parse(p.date)-Date.parse(today))/86400000)
       const dateAlert=p.remind && (today===p.date||tomorrow===p.date)
@@ -64,7 +64,7 @@ export function createPlanner({state, L, read, fresh, toast, scroll, legacyKey})
       let out='<article class="sp-plan"><div class="sp-plan-head">'+line+'<span>'+ (p.done?L('기록 완료','Recorded'):due)+'</span></div>'
       if (!p.done) {
         if (dateAlert||threshold) out+='<p class="sp-alert">'+[dateAlert?(today===p.date?L('오늘 예정','Due today'):L('하루 남았어요','Due tomorrow')):'',threshold?(isCash?L('목표액 도달','Goal reached'):L('예산 초과','Over budget')):''].filter(Boolean).join(' · ')+'</p>'
-        out+='<p>'+p.date+' · '+L('저장 당시 ','Saved ')+money(p.original)+'</p><p>'+L('지금 예상 ','Now ')+(now!=null?money(now)+' ('+change(Math.round(now)-Math.round(p.original))+')':L('최신 시세 미확인','Current estimate unavailable'))+'</p>'
+        out+='<p>'+p.date+' · '+(p.carried?L('이전 회차 기준 ','Prior estimate '):L('저장 당시 ','Saved '))+money(p.original)+'</p><p>'+L('지금 예상 ','Now ')+(now!=null?money(now)+' ('+change(Math.round(now)-Math.round(p.original))+')':L('최신 시세 미확인','Current estimate unavailable'))+'</p>'
         const units=estimate(p.s,read)?.units
         out+='<p>'+L('이전비 ','Transfer ')+p.s.move+' '+p.s.coinSel.toUpperCase()+
           (!isCash && now!=null && units ? L(' · 필요 수량 ',' · Required ')+units.toLocaleString('en-US',{maximumFractionDigits:6})+' '+p.s.coinSel.toUpperCase():'')+'</p>'
@@ -101,7 +101,7 @@ export function createPlanner({state, L, read, fresh, toast, scroll, legacyKey})
     get('alertSheetKicker').textContent=s.amount+' '+(cash?s.coinSel.toUpperCase():s.exitCur)+' · '+names()[method]
     get('alertSheetTitle').textContent=title
     const submit=removing?L('삭제','Delete'):L('저장하기','Save')
-    let fields='<p class="sp-help">'+L('저장 당시 예상액 ','Saved estimate ')+money(p?.original??amount)+'</p>'
+    let fields='<p class="sp-help">'+(p?.carried?L('이전 회차 기준 ','Prior estimate '):L('저장 당시 예상액 ','Saved estimate '))+money(p?.original??amount)+'</p>'
     if (recording) {
       if (!cash) fields+='<label>'+L('명세서에 표시된 단위','Statement unit')+
         '<select name="currency"><option value="krw">KRW</option><option value="token">'+s.coinSel.toUpperCase()+'</option></select></label>'
@@ -142,9 +142,17 @@ export function createPlanner({state, L, read, fresh, toast, scroll, legacyKey})
       const f=new FormData(form)
       if (recording) {
         const next=price(p)
-        if (p.monthly && next==null) return toast(L('시세 미확인 · 일정에서 반복을 끄면 기록할 수 있어요.','Quotes unavailable. Disable recurrence to record.'))
+        // Recording a past debit must not require a new quote.
+        const unitRate=next!=null ? estimate(s,read)?.krw : null
         p.records.unshift({date:p.date,actual:actualValue(),units:tokens()?Number(f.get('actual')):null,expected:Math.round(p.original)})
-        if (p.monthly) {p.date=nextDate(p.date,p.anchor);p.original=next;p.unitRate=estimate(s,read).krw}
+        if (p.monthly) {
+          p.date=nextDate(p.date,p.anchor)
+          p.carried=next==null || !unitRate
+          if(!p.carried) {
+            p.original=next
+            p.unitRate=unitRate
+          }
+        }
         else p.done=true
       } else {
         const due=f.get('date'), route=method
