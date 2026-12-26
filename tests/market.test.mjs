@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { loadMarket, usable } from '../market.js';
+import { loadMarket, usable, upbitDelay } from '../market.js';
 
 const NOW = Date.parse('2026-12-26T07:20:00Z');
 const MIN = 60_000;
@@ -27,12 +27,12 @@ const healthy = {
 };
 
 function setup(t, responses = {}) {
-  let now = NOW, stored = null;
+  let now = NOW; const stored = new Map();
   const calls = [];
   t.mock.method(Date, 'now', () => now);
   const before = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   const memory = {
-    getItem: () => stored, setItem: (key, value) => { stored = value; }
+    getItem: key => stored.get(key)??null, setItem: (key, value) => { stored.set(key,value); }
   };
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: memory });
   t.after(() => {
@@ -191,3 +191,18 @@ test('a hung endpoint is aborted without failing other sources', async t => {
   assert.equal(q.upbitUsdt.status, 'unavailable');
   assert.equal(q.eth.status, 'fresh');
 });
+
+test('quick reloads do not spend the next browser quotation slot',async t=>{
+  const env=setup(t,healthy)
+  const first=await loadMarket()
+  env.advance(0.1)
+  assert.equal(upbitDelay(),5000)
+  const repeat=await loadMarket()
+  assert.equal(repeat.upbitUsdt.status,'cache')
+  assert.equal(first.upbitUsdt.asOf,repeat.upbitUsdt.asOf)
+  assert.equal(env.calls.filter(c=>c.host==='api.upbit.com').length,1)
+  env.advance(0.1)
+  assert.equal(upbitDelay(),0)
+  assert.equal((await loadMarket()).upbitUsdt.status,'fresh')
+  assert.equal(env.calls.filter(c=>c.host==='api.upbit.com').length,2)
+})

@@ -106,7 +106,18 @@ async function loadKraken(quotes) {
   }
 }
 
+// Origin-bearing quotation requests have a separate 10-second limit.
+// Retain the last attempt across reloads without altering the trade clock.
+const UPBIT_ATTEMPT = 'stablepass:upbitAttempt'
+export function upbitDelay(now=Date.now()) {
+  let previous
+  try { previous=Number(localStorage.getItem(UPBIT_ATTEMPT)) } catch {}
+  const elapsed=now-previous
+  return elapsed>=0 && elapsed<11000 ? 11000-elapsed : 0
+}
 async function loadUpbit(quotes) {
+  if (upbitDelay()>0 || globalThis.navigator?.onLine===false) return
+  try { localStorage.setItem(UPBIT_ATTEMPT,String(Date.now())) } catch {}
   const rows = await request('https://api.upbit.com/v1/ticker?markets=KRW-USDT,KRW-USDC');
   if (!Array.isArray(rows)) return;
   for (const [key, market] of Object.entries(DOMESTIC)) {

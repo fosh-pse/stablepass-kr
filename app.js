@@ -1,7 +1,7 @@
 import {defaults, limits} from './payments.js';
 import {calculator, resetFees} from './calculator.js';
 import {createPlanner} from './plans.js';
-import { loadMarket, usable } from './market.js';
+import { loadMarket, usable, upbitDelay } from './market.js';
 
 /* =====================================================================
    스테이블패스 StablePass — app.js 스테이블패스 — 원화로 뺄까, 카드로 쓸까? (4탭 웹앱: 홈 · 비교 · 카드 · 안전)
@@ -6002,8 +6002,10 @@ import { loadMarket, usable } from './market.js';
   }
 
   let pendingReconnect=false;
-  async function refreshAll() {
+  let domesticRetry
+  async function refreshAll(retry=true) {
     if (loading) return;
+    clearTimeout(domesticRetry);
     loading = true;
     var b = $('refreshBtn');
     if (b) b.disabled = true;
@@ -6022,6 +6024,11 @@ import { loadMarket, usable } from './market.js';
     if (pendingReconnect) {
       pendingReconnect=false;
       if (navigator.onLine) refreshAll();
+    } else if (retry && navigator.onLine && !['upbitUsdc','upbitUsdt'].some(k=>allFresh([k]))) {
+      // One retry after the cooldown. Never present a past trade as a new one.
+      domesticRetry=setTimeout(()=>{
+        if (navigator.onLine && !document.hidden) refreshAll(false);
+      },Math.max(1200,upbitDelay()+500));
     }
   }
 
