@@ -39,6 +39,7 @@ if (navigator.serviceWorker?.controller) {
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="reconciliation.css">
+<link rel="stylesheet" href="plan-decisions.css">
 
 <script type="application/ld+json">
 {
@@ -269,7 +270,7 @@ if (navigator.serviceWorker?.controller) {
         </section>
 
         <section class="sec">
-          <button type="button" class="btn-soft" id="timingCardCta" data-go="cards" data-filter="verified">
+          <button type="button" class="btn-soft" id="timingCardCta" data-go="cards" data-filter="all">
             <span data-i18n="timing.cardCta">카드별 이용 조건 보기</span> <span aria-hidden="true">→</span>
           </button>
         </section>
@@ -282,8 +283,8 @@ if (navigator.serviceWorker?.controller) {
     <section class="panel" id="panel-cards" role="tabpanel" aria-labelledby="tab-cards" hidden>
       <div class="page-head">
         <h1 data-i18n="cards.title">한국 거주자 카드 이용 조건</h1>
-        <p data-i18n="cards.sub">공개 자료를 기준으로 분류했어요. 실제 발급과 사용 가능 여부는 발급사에서 확인하세요.</p>
-        <div class="cc-disclaim" data-i18n="cards.disclaim">표시된 비용과 혜택은 조건부입니다. 공식 안내에서 최신 조건을 확인하세요.</div>
+        <p data-i18n="cards.sub">한국 거주자 신청과 실물 카드 조건을 나눠 봤어요.</p>
+        <div class="cc-disclaim" data-i18n="cards.disclaim">‘실물 명시’는 한국 대상 실물 조건까지, ‘한국 명시’는 카드 지원국만 확인했어요. 실제 발급·배송·결제는 확인하지 않았어요.</div>
       </div>
 
       <!-- Why a stablecoin card: compact comparison strip (above filters) -->
@@ -336,11 +337,11 @@ if (navigator.serviceWorker?.controller) {
 
       <div class="chips cc-filters" id="cardFilters" role="group" aria-label="카드 상태 필터" data-i18n-aria="cards.filterAria">
         <button type="button" class="chip active" data-cfilter="all" data-i18n="cards.fAll">전체</button>
-        <button type="button" class="chip" data-cfilter="verified" data-i18n="cards.fVerified">지원 근거</button>
-        <button type="button" class="chip" data-cfilter="conditional" data-i18n="cards.fConditional">조건부</button>
-        <button type="button" class="chip" data-cfilter="restricted" data-i18n="cards.fRestricted">제한</button>
+        <button type="button" class="chip" data-cfilter="verified" data-i18n="cards.fVerified">실물 명시</button>
+        <button type="button" class="chip" data-cfilter="conditional" data-i18n="cards.fConditional">한국 명시</button>
+        <button type="button" class="chip" data-cfilter="restricted" data-i18n="cards.fRestricted">제한·미확인</button>
         <button type="button" class="chip" data-cfilter="conflict" data-i18n="cards.fConflict">출처 상충</button>
-        <button type="button" class="chip" data-cfilter="waitlist" data-i18n="cards.fWaitlist">대기자</button>
+        <button type="button" class="chip" data-cfilter="waitlist" data-i18n="cards.fWaitlist">사업자용</button>
         <button type="button" class="chip" data-cfilter="ended" data-i18n="cards.fEnded">종료</button>
       </div>
       <p class="cc-count" id="cardCount"></p>

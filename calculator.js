@@ -42,8 +42,8 @@ export function calculator(s, L, read, status, time, info={}) {
     : value==null ? L('비용을 빼면 받을 수 있는 금액이 없어요.','Fees exceed the proceeds.')
     : tooLarge ? L('매수호가 잔량을 초과해요. 표시된 단가는 일부 수량에만 해당해요.','Quantity exceeds the best bid size. Indicative price only.')
     : manual ? L('입력한 단가로만 계산해요. 일정 저장과 금액 알림에는 쓰지 않아요.','Manual price. Saving and alerts are off.')
-    : underlying==='reference' ? L('ECB 휴장 전 기준환율이에요. 일정 저장과 금액 알림은 일시 중지돼요.','Prior ECB reference only. Saving and alerts are paused.')
-    : current!=='live' ? L('이전 시세로 계산했어요. 일정 저장과 금액 알림을 잠시 멈췄어요.','Older quotes. Saving and alerts are paused.') : ''
+    : underlying==='reference' ? L('ECB 휴장 전 기준환율이에요. 해당 시세로는 일정 저장과 금액 알림을 쓸 수 없어요.','Prior ECB reference only. Saving and alerts are paused.')
+    : current!=='live' ? L('이전 시세로 계산했어요. 해당 시세의 일정 저장과 금액 알림을 멈췄어요.','No saving or alerts based on these older quotes.') : ''
   const button = (key, val, title) => '<button type="button" class="seg-btn '+(s[key]===val?'active':'')+'" data-pick="'+key+'" data-value="'+val+'" aria-pressed="'+(s[key]===val)+'">'+title+'</button>'
   const modes = '<div class="seg sp-modes">'+button('mode','pay',L('카드로 결제','Pay by card'))+button('mode','cash',L('원화로 받기','Cash out'))+'</div>'
   const coins = '<div class="seg small exit-seg">'+['usdc','usdt'].map(k=>button('coinSel',k,coinIcon(k)+k.toUpperCase())).join('')+'</div>'
@@ -77,7 +77,8 @@ export function calculator(s, L, read, status, time, info={}) {
     L('이전비가 없어도 코인 카드가 저렴하지 않아요.','No saving even if transfer is free.'))+'</p>').join('')
   const conditions = cash ? '' : '<div class="sp-assume">'+L('가정','Model')+' · '+fees+'</div>'
   const stamp = '<div class="hero-top"><span class="hero-date">'+time+'</span><span class="badge '+(current==='live'?'live':'fallback')+'">'+label+'</span></div>'
-  const save = '<button type="button" class="btn-hero primary" data-plan="new" '+(value==null || !ready?'disabled':'')+'>'+icon('calendar')+L(cash?'정산 일정 저장':'결제 일정 저장','Save schedule')+'</button>'
+  const bankReady = !cash && !manual && (c?.general!=null || c?.travel!=null) && (!usd || status(['fx'])==='live')
+  const save = '<button type="button" class="btn-hero primary" data-plan="new" '+(!bankReady && (value==null || !ready)?'disabled':'')+'>'+icon('calendar')+L(cash?'정산 일정 저장':bankReady && (!ready || value==null)?'일반·트래블 일정':'결제 일정 저장','Save schedule')+'</button>'
   const bonus = cash || s.exitCb!=='inc' ? '' : '<p class="sp-reward">'+L('조건부 보상 예상액 ','Conditional reward ')+money(c?.potential)+L(' · 비용에서 빼지 않았어요.',' · Excluded from cost.')+'</p>'
   const result = lead+holdingsResult(s,c,L,info)+conditions+bonus+list
   const amountLabel = cash ? L('보유 수량','Units held') : L('청구 금액','Bill amount')

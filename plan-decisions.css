@@ -1,0 +1,26 @@
+#alertSheetBody, #planForm {grid-template-columns:minmax(0,1fr)}
+#planForm, #planForm label, #planForm select {min-width:0;max-width:100%}
+#planForm {gap:13px}
+#planForm small, .sp-forecast small {display:block;color:var(--t2);font-size:13px;line-height:1.55}
+#planForm .sp-check input {flex:none}
+#planPreview, #spDelta:not(:empty) {
+  padding:11px 13px;margin:0;border-radius:12px;color:var(--blue-strong);background:var(--blue-soft);
+  font-size:14px;font-weight:650
+}
+#spDelta:empty {display:none}
+.sp-link-balance {border-bottom:1px solid var(--line);padding-bottom:12px}
+#planOpening label {margin:8px 0}
+.sp-forecast {background:var(--card);border-radius:16px;margin-top:12px;padding:16px}
+.sp-forecast h3 {font-size:16px}
+.sp-forecast > div {margin:12px 0;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sp-forecast b {font-size:14px}
+.sp-forecast p {
+  display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;
+  font-size:13px;color:var(--t2);margin-top:7px
+}
+.sp-forecast strong {font-weight:600}
+.sp-forecast .sp-shortage span, .sp-forecast div > .sp-shortage:only-of-type {
+  color:#a34708;font-weight:700
+}
+#homeAlertCard [data-plan="refund"] + .sp-remove {margin-inline-start:16px; padding:8px 4px}
+#homeAlertCard .sp-actions {column-gap:14px}

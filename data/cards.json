@@ -165,8 +165,8 @@
       ],
       "status": "verified",
       "statusLine": [
-        "한국 거주자 가상·실물 신청 가능 · 심사 필요",
-        "South Korea listed for virtual and physical cards · approval required"
+        "한국 거주자 가상·실물 카드 지원국 표기 · 심사 필요",
+        "South Korea listed for virtual and physical cards · subject to review"
       ],
       "winCondition": [
         "달러로 결제해도 이번 달 누적 적격 지출과 보상 수령 시점의 ETHFI 가격을 확인하세요.",
@@ -229,7 +229,14 @@
         "From 8 Jan 2027 new Core members get 3% for 30 days, then 3% on select categories and 2% otherwise on the first $2,000 per month. Existing Core members switch on 8 Feb 2027."
       ],
       "termsUrl": "https://help.ether.fi/en/articles/262374-how-does-cashback-work",
-      "feeUrl": "https://help.ether.fi/en/articles/304414-what-s-the-foreign-exchange-fx-rate-used-on-cash-transactions"
+      "feeUrl": "https://help.ether.fi/en/articles/304414-what-s-the-foreign-exchange-fx-rate-used-on-cash-transactions",
+      "eligibility": {
+        "residence": "listed",
+        "physical": "listed",
+        "delivery": "unknown",
+        "issued": "unknown",
+        "domesticUse": "unknown"
+      }
     },
     {
       "id": "kast",
@@ -393,7 +400,7 @@
           "Check billing currency, fees and refund terms with the merchant and issuer."
         ]
       ],
-      "status": "conditional",
+      "status": "restricted",
       "statusLine": [
         "한국 발급 미확인 · 가입 화면에서 거주 국가 확인",
         "Korean eligibility unverified · check the country menu"
@@ -448,7 +455,14 @@
         "환불·분쟁이 생기면 적립한 보상을 회수할 수 있어요.",
         "Refunds and disputes may reverse rewards."
       ],
-      "termsUrl": "https://www.kast.xyz/en/legal/rewards-program-terms-and-conditions"
+      "termsUrl": "https://www.kast.xyz/en/legal/rewards-program-terms-and-conditions",
+      "eligibility": {
+        "residence": "app",
+        "physical": "unknown",
+        "delivery": "unknown",
+        "issued": "unknown",
+        "domesticUse": "unknown"
+      }
     },
     {
       "id": "bitget",
@@ -461,10 +475,10 @@
       "custody": "custodial",
       "korea": "possible",
       "koreaEvidence": [
-        "Bitget Wallet 공식 카드 페이지·고객센터: 신청 가능 국가(APAC) 목록에 South Korea가 포함되고, 실물 카드 발급 가능 국가에도 South Korea가 명시돼 있어요 (2026-12 확인).",
-        "Bitget Wallet’s official card page and Help Center list South Korea among eligible APAC countries and among countries where the physical card is available (checked 2026-12)."
+        "아시아·태평양 실물 카드 안내에 한국 국적자와 거주 증빙이 있는 이용자가 명시돼요. 카드 계정과 신청 자격을 먼저 확인하세요.",
+        "The APAC physical card FAQ includes South Korean citizens and documented residents. Check account and application eligibility."
       ],
-      "koreaSource": "https://web3.bitget.com/card",
+      "koreaSource": "https://web3.bitget.com/ko/helpCenter/675",
       "officialUrl": "https://web3.bitget.com/card",
       "checkedAt": "2026-12-26",
       "headline": [
@@ -668,7 +682,14 @@
         }
       ],
       "termsUrl": "https://web3.bitget.com/helpCenter/article/867",
-      "feeUrl": "https://web3.bitget.com/ko/helpCenter/431"
+      "feeUrl": "https://web3.bitget.com/ko/helpCenter/431",
+      "eligibility": {
+        "residence": "listed",
+        "physical": "listed",
+        "delivery": "unknown",
+        "issued": "unknown",
+        "domesticUse": "unknown"
+      }
     },
     {
       "id": "coca",
@@ -753,20 +774,12 @@
       ],
       "domestic": [
         [
-          "국내 가맹점 — Visa 단말에서 결제하면 USD·EUR 잔액에서 차감돼요. 원화 결제는 통화가 달라 FX가 붙는데, 요율이 공개되지 않았어요(미확인).",
-          "Korean merchants — pays from your USD/EUR balance at Visa terminals. KRW purchases are a currency conversion with a fee whose rate is not published (unverified)."
+          "공식 지원국 목록에 한국 포함(2026-11-27) · 한국 계정 실발급 확인은 아님",
+          "South Korea listed on the official country list (2026-11-27) · no first-hand Korean issuance confirmed"
         ],
         [
-          "청구 한도 — Starter는 월 $15까지만 캐시백을 청구할 수 있어요(Elite $350).",
-          "Claim limit — Starter can claim only $15 a month (Elite $350)."
-        ],
-        [
-          "청구 방법 — 캐시백은 14일 대기 후 24시간마다 직접 청구(최소 $1), 12개월 내 미청구 시 소멸.",
-          "How to claim — rewards sit 14 days, then claim every 24h (min $1); unclaimed rewards expire after 12 months."
-        ],
-        [
-          "실물 카드 — 첫 충전 €50 후 배송·활성화. 가상 카드는 KYC 후 바로 사용.",
-          "Physical card — €50 first top-up, then delivery and activation. The virtual card works right after KYC."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "cautions": [
@@ -818,20 +831,12 @@
       ],
       "domesticHow": [
         [
-          "오프라인 — Visa 단말이 있는 가맹점에서 IC칩·컨택리스·Apple/Google Pay로 결제해요.",
-          "Offline — chip, contactless or Apple/Google Pay at Visa terminals."
+          "COCA 고객센터 「How do I order a COCA card?」(2026-11-27 수정) — 카드 발급 가능 국가(Asia/Oceania/Middle East) 목록에 South Korea가 포함돼 있어요. 한국 계정으로 실제 발급된 사례는 아직 확인하지 못했어요.",
+          "COCA Help Center “How do I order a COCA card?” (modified 2026-11-27) lists South Korea among countries eligible for the card (Asia/Oceania/Middle East). No first-hand Korean issuance has been confirmed yet."
         ],
         [
-          "원화 결제 — USD·EUR 잔액과 통화가 달라 FX가 붙어요. 요율은 공개되지 않았어요(미확인).",
-          "KRW payment — different from your USD/EUR balance, so FX applies; the rate is not published (unverified)."
-        ],
-        [
-          "캐시백 청구 — 앱에서 14일 대기 후 24시간마다 직접 청구(최소 $1).",
-          "Claim cashback — in the app after the 14-day hold, every 24h (min $1)."
-        ],
-        [
-          "티어 — COCA 락 수량이 티어를 정해요(Starter 1% ~ Elite 8%).",
-          "Tiers — how much COCA you lock decides the rate (Starter 1% to Elite 8%)."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "overseasHow": [
@@ -942,7 +947,14 @@
         "로드맵: Base USDC·EURC 1:1 무료 입금·외부 카드 충전·$COCA Base 이전 진행 중(2026-11-19 갱신).",
         "Roadmap: free 1:1 Base USDC/EURC deposits, top-ups from external cards and $COCA migration to Base (updated 2026-11-19)."
       ],
-      "termsUrl": "https://www.coca.xyz/join-coca"
+      "termsUrl": "https://www.coca.xyz/join-coca",
+      "eligibility": {
+        "residence": "listed",
+        "physical": "unknown",
+        "delivery": "unknown",
+        "issued": "unknown",
+        "domesticUse": "unknown"
+      }
     },
     {
       "id": "tria",
@@ -955,12 +967,12 @@
       "custody": "unknown",
       "status": "conditional",
       "statusLine": [
-        "공식 KYC 안내에 한국 포함(2026-11-18) · 한국 계정 실발급 확인은 아님",
-        "Official KYC guide names South Korea (2026-11-18) · no first-hand Korean issuance confirmed"
+        "카드 고객확인 안내에 한국 거주자 포함 · 앱에서 재확인",
+        "South Korea listed in the card identity guide · check the app"
       ],
       "koreaEvidence": [
-        "Tria 고객센터 「KYC (Know Your Customer)」(2026-11-18) — 카드 가능 국가 예시에 South Korea가 포함돼 있어요. DefiLlama는 지원국 9개국 중 하나로 한국을 표시(2026-11-19 검증). 한국 계정 실발급 사례는 확인하지 못했어요.",
-        "Tria Help Center “KYC (Know Your Customer)” (2026-11-18) names South Korea among supported countries. DefiLlama lists Korea among 9 supported countries (verified 2026-11-19). No first-hand Korean issuance confirmed."
+        "고객확인 안내의 카드 지원 거주지 예시에 한국이 있어요. 신청 단계에서 국가와 실물 조건을 다시 확인하세요.",
+        "The card KYC guide names South Korea as an example. Check current countries and physical card terms in the app."
       ],
       "koreaSource": "https://help.tria.so/en/articles/14034407-kyc-know-your-customer",
       "officialUrl": "https://www.tria.so/",
@@ -1027,20 +1039,12 @@
       ],
       "domestic": [
         [
-          "원화 결제 — 약 1.5% FX(0.5% Tria + Visa 1%)가 붙어요.",
-          "KRW payment — ~1.5% FX (0.5% Tria + 1% Visa)."
+          "카드 고객확인 안내에 한국 거주자 포함 · 앱에서 재확인",
+          "South Korea listed in the card identity guide · check the app"
         ],
         [
-          "멤버십을 먼저 결제한 뒤 KYC를 해요 — 거주 국가·신분증 국가·접속 위치가 모두 같아야 통과해요.",
-          "Pay the membership first, then complete KYC — residence, ID country and your physical location must all match."
-        ],
-        [
-          "한국은 공식 KYC 안내에 포함돼 있지만, 한국 계정 실발급 사례는 아직 확인되지 않았어요.",
-          "Korea is named in the official KYC guide, but no first-hand Korean issuance has been confirmed."
-        ],
-        [
-          "환불·해지 정책은 앱의 멤버십 약관을 확인하세요(미확인).",
-          "Check the membership terms in the app for refund and cancellation (unverified)."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "cautions": [
@@ -1092,20 +1096,12 @@
       ],
       "domesticHow": [
         [
-          "오프라인 — Visa 가맹점에서 결제. Pro·Max는 실물 카드 배송 전까지 가상 카드로 결제해요.",
-          "Offline — pay at Visa merchants. Pro/Max use the virtual card until the physical one arrives."
+          "고객확인 안내의 카드 지원 거주지 예시에 한국이 있어요. 신청 단계에서 국가와 실물 조건을 다시 확인하세요.",
+          "The card KYC guide names South Korea as an example. Check current countries and physical card terms in the app."
         ],
         [
-          "원화 결제 약 1.5% FX — 캐시백(등급별)과 상쇄되는 수준인지 먼저 계산하세요.",
-          "KRW spending ~1.5% FX — check whether your tier's cashback offsets it."
-        ],
-        [
-          "KYC는 모바일 앱에서만 — 거주 국가·신분증·실제 위치가 같아야 해요.",
-          "KYC is mobile-only — residence, ID and your actual location must match."
-        ],
-        [
-          "멤버십 결제가 KYC보다 먼저예요.",
-          "You pay the membership before KYC."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "overseasHow": [
@@ -1186,7 +1182,14 @@
         "멤버십 3종 가격은 2026-11-18 고객센터 기준 — 변경될 수 있어요.",
         "Membership prices per the Help Center on 2026-11-18 — subject to change."
       ],
-      "termsUrl": "https://help.tria.so/en/articles/14056678-how-to-get-a-tria-card"
+      "termsUrl": "https://help.tria.so/en/articles/14056678-how-to-get-a-tria-card",
+      "eligibility": {
+        "residence": "guide",
+        "physical": "unknown",
+        "delivery": "unknown",
+        "issued": "unknown",
+        "domesticUse": "unknown"
+      }
     },
     {
       "id": "solid",
@@ -1199,8 +1202,8 @@
       "custody": "noncustodial",
       "status": "conditional",
       "statusLine": [
-        "공식 지원국(69개국)에 한국 포함(2026-11-20) · 미국 신규 발급 중단",
-        "South Korea on the official 69-country list (2026-11-20) · US new issuance paused"
+        "한국 거주자 지원국 표기 · 실물 조건 별도 확인",
+        "South Korea listed · physical terms unconfirmed"
       ],
       "koreaEvidence": [
         "Solid 고객센터 「Where the Solid Card is available」(2026-11-20) — 69개 지원국 목록의 Asia에 South Korea가 포함돼 있어요. 한국 계정 실발급 사례는 확인하지 못했어요.",
@@ -1271,20 +1274,12 @@
       ],
       "domestic": [
         [
-          "원화 결제 — 달러 잔액에서 전환되면 FX Core 1.5%(Prime 0.75%·Ultra 0%).",
-          "KRW payment — converting from your dollar balance costs 1.5% FX on Core (0.75% Prime, 0% Ultra)."
+          "한국 거주자 지원국 표기 · 실물 조건 별도 확인",
+          "South Korea listed · physical terms unconfirmed"
         ],
         [
-          "Core 3% × 월 첫 $500 = 최대 $15/월 — 원화 결제면 FX 1.5%를 빼고 약 +1.5%가 남아요.",
-          "Core 3% on the first $500/mo = up to $15/mo — on KRW spending, after 1.5% FX about +1.5% remains."
-        ],
-        [
-          "2026-12-26부터 결제 1건당 첫 $500까지만 캐시백 대상 — 큰 결제는 나눠야 할 수 있어요.",
-          "From 2026-12-26 cashback applies to the first $500 of each purchase — large purchases may need splitting."
-        ],
-        [
-          "미국은 신규 발급 중단 — 한국 거주자는 지원국 목록에 있어요.",
-          "US new issuance paused — Korea residents are on the supported list."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "cautions": [
@@ -1336,20 +1331,12 @@
       ],
       "domesticHow": [
         [
-          "오프라인 — Visa 가맹점에서 IC칩·컨택리스·Apple/Google Pay로 결제해요.",
-          "Offline — chip, contactless or Apple/Google Pay at Visa merchants."
+          "Solid 고객센터 「Where the Solid Card is available」(2026-11-20) — 69개 지원국 목록의 Asia에 South Korea가 포함돼 있어요. 한국 계정 실발급 사례는 확인하지 못했어요.",
+          "Solid Help Center “Where the Solid Card is available” (2026-11-20) lists South Korea under Asia among 69 supported countries. No first-hand Korean issuance confirmed."
         ],
         [
-          "원화 결제 — 달러 잔액에서 전환 시 Core FX 1.5% + 캐시백 3%(첫 $500) → 약 +1.5%.",
-          "KRW payment — converting from your dollar balance: Core FX 1.5% + 3% cashback (first $500) → about +1.5%."
-        ],
-        [
-          "캐시백은 결제마다 14일 뒤 Earn에 적립 — 바로 현금으로 쓰지 못해요.",
-          "Cashback lands in Earn 14 days after each purchase — not immediately spendable cash."
-        ],
-        [
-          "2026-12-26부터 결제 1건당 $500 초과분은 1%만 적립돼요.",
-          "From 2026-12-26 amounts above $500 per purchase earn only 1%."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "overseasHow": [
@@ -1440,7 +1427,14 @@
         "2026-12-26부터 결제 1건당 첫 $500까지만 캐시백 — Solid 비교 페이지 각주 기준.",
         "From 2026-12-26 cashback applies to the first $500 of each purchase — Solid compare page footnote."
       ],
-      "termsUrl": "https://www.solid.xyz/compare"
+      "termsUrl": "https://www.solid.xyz/compare",
+      "eligibility": {
+        "residence": "listed",
+        "physical": "unknown",
+        "delivery": "unknown",
+        "issued": "unknown",
+        "domesticUse": "unknown"
+      }
     },
     {
       "id": "bybit",
@@ -1453,8 +1447,8 @@
       "custody": "custodial",
       "korea": "unavailable",
       "koreaEvidence": [
-        "Bybit 자체 카드 국가 안내(Bybit Card Countries, 2026-06 갱신)가 한국을 미지원 국가로 명시해요 — 지원 국가는 EEA·영국·UAE·튀르키예 및 일부 중남미·APAC이고, APAC 프로그램의 국가 목록은 비공개예요.",
-        "Bybit’s own country guide (Bybit Card Countries, updated 2026-06) lists South Korea as not supported — supported markets are the EEA, UK, UAE, Türkiye and selected Latin America/APAC markets. The APAC programme’s country list is not published."
+        "국가별 안내는 한국을 제외하고 과거 다른 목록에는 한국이 포함됐어요. 현재 거주지와 카드 프로그램에 맞는 최신 안내가 필요해요.",
+        "The country guide excludes Korea, while an earlier list included it. Confirm the current card program and residence requirements."
       ],
       "koreaSource": "https://www.bybit.com/en/wiki/article/bybit-card-countries-availability-2026/",
       "officialUrl": "https://www.bybit.com/en/cards/",
@@ -1464,8 +1458,8 @@
         "Sources conflict · 2–10% tiered rewards · non-VIP Tier 1: 2%, $5/mo cap"
       ],
       "headline2": [
-        "EEA FX 0.5% + 전환 0.9% · 2026-10-05부터 크립토 충전 결제만 적립",
-        "EEA FX 0.5% + 0.9% conversion · crypto-funded spend only since 2026-10-05"
+        "국가별 안내와 과거 목록이 달라요 · 현재 발급은 미확인",
+        "Country guides differ · issuance unconfirmed"
       ],
       "annual": [
         "출처 상충 · $0 (연회비·휴면 수수료 없음)",
@@ -1517,12 +1511,12 @@
       ],
       "domestic": [
         [
-          "한국 미지원 — 발급 대상이 아니에요. 참고용 대조군입니다.",
-          "Not available in Korea — included as a reference contrast."
+          "국가별 안내와 과거 목록이 달라요 · 현재 발급은 미확인",
+          "Country guides differ · issuance unconfirmed"
         ],
         [
-          "한국에서 발급 가능한 카드는 ether.fi·Bitget Wallet·KAST를 확인해 보세요.",
-          "For cards you can actually get in Korea, see ether.fi, Bitget Wallet and KAST."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "cautions": [
@@ -1557,12 +1551,12 @@
         "Bybit Cardholder Terms & Conditions (EEA & CH) §19 Issuer Information · (Asia Pacific) PDF — “licensed third-party partners”"
       ],
       "benefitsSummary": [
-        "출처 상충 · 티어별 캐시백 2~10%(EEA 비VIP 1%), 암호화폐 결제 전용(법정화폐 결제 제외), 연회비 $0. 한국은 발급 미지원.",
-        "Sources conflict · Tier cashback 2–10% (EEA non-VIP 1%), crypto-funded spending only (no fiat-funded cashback), $0 annual. Not available in Korea."
+        "출처 상충 · 2~10% 티어 캐시백 · 비VIP Tier1 2%·월 캡 $5 · 지역별 한도와 적용 조건을 확인하세요.",
+        "Sources conflict · 2–10% tiered rewards · non-VIP Tier 1: 2%, $5/mo cap · Check local limits and eligibility."
       ],
       "badgeKr": [
-        "국내 발급 불가(참고용)",
-        "Not available in Korea (reference)"
+        "신규 발급 여부 확인",
+        "Check current availability"
       ],
       "badgeOs": [
         "✈️ EEA·UK·호주·남미 등 지원 지역 전용",
@@ -1570,20 +1564,12 @@
       ],
       "domesticHow": [
         [
-          "발급 불가 — Bybit 카드 국가 안내(2026-06 갱신)가 한국을 미지원으로 명시해요. 국내에서 이 카드로 결제할 일은 없어요(참고용 대조군).",
-          "Not available — Bybit’s card country guide (updated 2026-06) lists South Korea as unsupported. You cannot use this card for domestic payments (reference contrast only)."
+          "국가별 안내는 한국을 제외하고 과거 다른 목록에는 한국이 포함됐어요. 현재 거주지와 카드 프로그램에 맞는 최신 안내가 필요해요.",
+          "The country guide excludes Korea, while an earlier list included it. Confirm the current card program and residence requirements."
         ],
         [
-          "한국에서 실제로 쓸 수 있는 카드 — ether.fi · Bitget Wallet · KAST(조건부) · RedotPay(조건부)를 확인하세요.",
-          "Cards you can actually get in Korea — see ether.fi, Bitget Wallet, KAST (conditional) and RedotPay (conditional)."
-        ],
-        [
-          "해외에서 발급받아 국내에서 쓴다면 — 국내 가맹점은 해외 카드 차단이 흔하고, 네이버페이·카카오페이·삼성페이 등록은 안 돼요.",
-          "If issued abroad and used in Korea — Korean merchants often block foreign cards, and Naver Pay, Kakao Pay and Samsung Pay cannot register it."
-        ],
-        [
-          "원화 결제 시 — APAC Visa 신용카드 약관 기준 전환 0.9% + 비USD 2%가 붙어 국내 결제엔 불리해요.",
-          "On KRW purchases — the Asia-Pacific Visa credit card terms add 0.9% crypto conversion + 2% non-USD FX, so domestic spending is costly."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "overseasHow": [
@@ -1606,12 +1592,12 @@
       ],
       "status": "conflict",
       "statusLine": [
-        "출처 상충 — 2026-08 목록엔 한국 포함, 2026-12 목록엔 제외 · 앱에서 최종 확인 필요",
-        "Sources conflict — Korea listed in Aug 2026, removed in Dec 2026 · confirm in the app"
+        "국가별 안내와 과거 목록이 달라요 · 현재 발급은 미확인",
+        "Country guides differ · issuance unconfirmed"
       ],
       "winCondition": [
-        "출처 상충 · 한국 발급 가능 여부 자체가 출처마다 갈려요 — 비VIP 혜택도 월 $5 캡이라 실효가 작아요.",
-        "Sources conflict · Even Korea eligibility conflicts by source, and non-VIP rewards are capped at about $5 a month."
+        "비용을 비교하기 전에 거주 국가와 신규 발급 조건부터 확인하세요.",
+        "Review current residency and issuance terms before comparing costs."
       ],
       "cbBands": [
         {
@@ -1650,12 +1636,19 @@
             "Korea issuance"
           ],
           "v": [
-            "출처 상충 — 2026-08 포함 vs 2026-12 제외",
-            "Sources conflict — included Aug 2026, excluded Dec 2026"
+            "국가별 안내와 과거 목록이 달라요 · 현재 발급은 미확인",
+            "Country guides differ · issuance unconfirmed"
           ]
         }
       ],
-      "termsUrl": "https://www.bybit.com/common-static/compliance/legal/BYBIT/f74da2d9b786062b31695984ba07290d.pdf"
+      "termsUrl": "https://www.bybit.com/common-static/compliance/legal/BYBIT/f74da2d9b786062b31695984ba07290d.pdf",
+      "eligibility": {
+        "residence": "conflict",
+        "physical": "unknown",
+        "delivery": "unknown",
+        "issued": "unknown",
+        "domesticUse": "unknown"
+      }
     },
     {
       "id": "redotpay",
@@ -1679,8 +1672,8 @@
         "Conditional estimate · Reported Korea halt · 0% USD FX · 1% conversion · no cashback"
       ],
       "headline2": [
-        "가상 $10 · 실물 $100 · Pro $12.90/월에 Apple/Google Pay 3%",
-        "Virtual $10 · physical $100 · Pro $12.90/mo for 3% on Apple/Google Pay"
+        "신규 발급 중단 보도 · 제한 목록만으로는 판단하기 어려워요",
+        "Reported pause · restrictions alone do not establish eligibility"
       ],
       "annual": [
         "조건부 조사값 · $0 (월·연 관리비 없음)",
@@ -1736,16 +1729,12 @@
       ],
       "domestic": [
         [
-          "원화 결제 시 전환 1% + 비USD 1.2% = 약 2.2% 비용에 캐시백이 없어요 → 국내 결제엔 불리해요.",
-          "KRW purchases cost about 2.2% (1% conversion + 1.2% non-USD) with no cashback — poor value for domestic spending."
+          "신규 발급 중단 보도 · 제한 목록만으로는 판단하기 어려워요",
+          "Reported pause · restrictions alone do not establish eligibility"
         ],
         [
-          "공식 제한 목록엔 없지만 한국 신규 발급 중단 보도가 있어요 — 앱 Card 화면에서 신청 가능 여부를 먼저 확인.",
-          "Not on the official restriction lists, but new Korean issuance was reported halted — check the Card screen in the app first."
-        ],
-        [
-          "선충전 수탁 계정 — 사업자 앱에 잔액을 보관하며, 국내 신고 VASP가 아니에요.",
-          "Pre-funded custodial account — the balance is held by the provider, not by a Korean-licensed VASP."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "cautions": [
@@ -1784,12 +1773,12 @@
         "RedotPay Hong Kong Cardholder Terms (§1 Red F. Technology Limited) · Singapore Cardholder Terms (§4 Redotpay Technology Pte. Ltd. as programme manager, Visa)"
       ],
       "benefitsSummary": [
-        "조건부 조사값 · 달러 결제 FX 0% · 암호화폐→법정화폐 전환 약 1% · 캐시백 없음. 가상 카드 $10·실물 $100, 연회비 $0. 선택형 RedotPay Credit(담보 기반 신용한도, 일 0.05% 이자).",
-        "Conditional estimate · 0% FX on USD purchases · about 1% crypto-to-fiat conversion · no cashback. Virtual card $10, physical $100, $0 annual. Optional RedotPay Credit (collateral-backed credit line, 0.05%/day interest)."
+        "조건부 조사값 · 한국 신규 중단 보도 · USD 결제 0% · 전환 1% · 캐시백 없음 · 지역별 한도와 적용 조건을 확인하세요.",
+        "Conditional estimate · Reported Korea halt · 0% USD FX · 1% conversion · no cashback · Check local limits and eligibility."
       ],
       "badgeKr": [
-        "한국 신규 발급 중단 보도 (제한)",
-        "Reported Korea halt (restricted)"
+        "신규 발급 여부 확인",
+        "Check current availability"
       ],
       "badgeOs": [
         "✈️ 달러 결제 특화(전환 1%)",
@@ -1797,20 +1786,12 @@
       ],
       "domesticHow": [
         [
-          "오프라인 — 국내 Visa 가맹점에서 IC칩·컨택리스 결제가 돼요. 다만 2026-09-15 보도에서 한국 신규 카드 발급 중단이 전해져 앱 Card 화면에서 신청 가능 여부를 먼저 확인해야 해요(공식 공지 미확인). 이미 카드가 있으면 가맹점 결제는 그대로 돼요.",
-          "Offline — chip or contactless works at Visa merchants in Korea. A 2026-09-15 news report said new card issuance for Korea had stopped, and no official notice was found, so check the Card screen in the app first. Existing cards keep working at merchants."
+          "RedotPay 고객센터 제한 목록 4종(미지원 국가·카드 발급·앱 접속·배송, 2026-08~11 갱신)에 한국이 없어요. 다만 2026-09-15 서울경제 보도에서 한국 신규 카드 발급 중단 — 공식 공지는 확인되지 않아 앱의 Card 화면에서 확인이 필요해요.",
+          "South Korea is not on any of RedotPay’s four restriction lists (unsupported countries, card issuance, app access, delivery; updated 2026-08~11). However, a 2026-09-15 Seoul Economic Daily report said new card issuance for Korea had stopped — no official notice was found, so check the Card screen in the app."
         ],
         [
-          "온라인 — 해외 사이트 결제는 가능. 국내 쇼핑몰·배달앱은 해외 카드 차단이 흔하고, 네이버페이·카카오페이·삼성페이 등록은 안 돼요(국내 발급 카드 전용).",
-          "Online — overseas sites work. Many Korean shopping malls and delivery apps block foreign cards, and Naver Pay, Kakao Pay and Samsung Pay cannot register it (Korean-issued cards only)."
-        ],
-        [
-          "모바일 — Apple Pay·Google Pay·PayPal 연결 방법을 고객센터에서 안내해요(지역·카드별 제한 가능).",
-          "Mobile — the Help Center explains how to link Apple Pay, Google Pay and PayPal (limits may vary by region/card)."
-        ],
-        [
-          "체감 비용 — ₩100,000(≈$75) 결제 시 전환 약 1% + 비USD 1.2% = 약 ₩2,200 비용, 캐시백 0 → 순 −2.2%. 국내 결제에는 불리해요.",
-          "Net cost — on a ₩100,000 purchase (≈$75): about 1% conversion + 1.2% non-USD = about ₩2,200, no cashback → about −2.2%. Poor value for domestic spending."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "overseasHow": [
@@ -1833,12 +1814,12 @@
       ],
       "status": "restricted",
       "statusLine": [
-        "한국 신규 발급 중단 보도(2026-09-15 서울경제) · 공식 공지 미확인 · 앱에 지역 미지원 안내",
-        "Reported halt of new Korean issuance (Seoul Economic Daily, 2026-09-15) · no official notice · app shows region unsupported"
+        "신규 발급 중단 보도 · 제한 목록만으로는 판단하기 어려워요",
+        "Reported pause · restrictions alone do not establish eligibility"
       ],
       "winCondition": [
-        "조건부 조사값 · 한국에서는 지금 신규 발급이 어렵고, 캐시백도 Pro 구독에서만 월 $18 한도예요 — 한국 거주자에게는 승산이 낮아요.",
-        "Conditional estimate · New issuance is closed for Korea now, and cashback exists only on Pro with an $18 monthly cap."
+        "비용을 비교하기 전에 거주 국가와 신규 발급 조건부터 확인하세요.",
+        "Review current residency and issuance terms before comparing costs."
       ],
       "cbBands": [
         {
@@ -1892,7 +1873,14 @@
           ]
         }
       ],
-      "termsUrl": "https://www.redotpay.com/terms/HK-cards"
+      "termsUrl": "https://www.redotpay.com/terms/HK-cards",
+      "eligibility": {
+        "residence": "unknown",
+        "physical": "unknown",
+        "delivery": "unknown",
+        "issued": "unknown",
+        "domesticUse": "unknown"
+      }
     },
     {
       "id": "metamask",
@@ -1905,8 +1893,8 @@
       "custody": "noncustodial",
       "korea": "unavailable",
       "koreaEvidence": [
-        "지원국 목록에 한국이 없어요(DefiLlama 카드 상세, 2026-11-12 확인).",
-        "South Korea is not on the supported list (DefiLlama card details, checked 2026-11-12)."
+        "카드 소개 페이지와 신청 화면에서 거주 국가와 이용 조건을 확인하세요. 한국 발급을 뒷받침하는 공식 근거는 확인하지 못했어요.",
+        "Check the regional application flow. We could not verify eligibility for South Korean residents."
       ],
       "koreaSource": "https://metamask.io/card",
       "officialUrl": "https://metamask.io/card",
@@ -1916,8 +1904,8 @@
         "Conditional estimate · 1% mUSD cashback · non-custodial Mastercard · free virtual card"
       ],
       "headline2": [
-        "한국 미지원 · 해외 가맹점 1% · Metal $199/년 신규 중단",
-        "Not in Korea · 1% on cross-border merchants · Metal $199/yr closed to new"
+        "지역별 신청 조건 상이 · 한국 신규 발급 미확인",
+        "Regional terms vary · South Korean issuance unconfirmed"
       ],
       "annual": [
         "조건부 조사값 · $0 (가상 카드 · 연회비 없음)",
@@ -1969,12 +1957,12 @@
       ],
       "domestic": [
         [
-          "한국 가입 불가 — 대기자 명단만 가능해요. 참고용 대조군입니다.",
-          "No sign-up in Korea — waitlist only. Included as a reference contrast."
+          "지역별 신청 조건 상이 · 한국 신규 발급 미확인",
+          "Regional terms vary · South Korean issuance unconfirmed"
         ],
         [
-          "한국 거주자는 ether.fi·Bitget Wallet·KAST를 확인해 보세요.",
-          "Korean residents can check ether.fi, Bitget Wallet and KAST instead."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "cautions": [
@@ -2013,12 +2001,12 @@
         "MetaMask Card EU+UK Terms and Conditions (2026-05-01) — Monavate · Baanx.com Ltd"
       ],
       "benefitsSummary": [
-        "조건부 조사값 · 1% mUSD 캐시백, 가상 카드 무료·연회비 $0, 비수탁(지갑에 보관). 가맹점 통화 스테이블코인 결제 0%, 기타 스테이블코인 0.5%, wETH 등 0.875%. 한국 가입 불가(대기자 명단).",
-        "Conditional estimate · 1% mUSD cashback, free virtual card, $0 annual, non-custodial (assets stay in your wallet). 0% for stablecoins in your or the merchant’s currency, 0.5% other stablecoins, 0.875% other crypto (e.g. wETH). No Korea sign-up (waitlist only)."
+        "조건부 조사값 · 1% mUSD 캐시백 · 비수탁 Mastercard · 가상 무료 · 지역별 한도와 적용 조건을 확인하세요.",
+        "Conditional estimate · 1% mUSD cashback · non-custodial Mastercard · free virtual card · Check local limits and eligibility."
       ],
       "badgeKr": [
-        "국내 발급 불가 · 대기자 명단만",
-        "Not available in Korea · waitlist only"
+        "신규 발급 여부 확인",
+        "Check current availability"
       ],
       "badgeOs": [
         "✈️ 역외 가맹점 1% · 1% mUSD 캐시백",
@@ -2026,20 +2014,12 @@
       ],
       "domesticHow": [
         [
-          "발급 불가 — 가입 가능 국가 목록(약 50개국, 2026-12 기준)에 한국이 없어 대기자 명단만 등록할 수 있어요.",
-          "Not available — South Korea is not on the sign-up country list (about 50 countries, as of 2026-12); you can only join the waitlist."
+          "카드 소개 페이지와 신청 화면에서 거주 국가와 이용 조건을 확인하세요. 한국 발급을 뒷받침하는 공식 근거는 확인하지 못했어요.",
+          "Check the regional application flow. We could not verify eligibility for South Korean residents."
         ],
         [
-          "한국 거주자 대안 — ether.fi · Bitget Wallet · KAST(조건부) · RedotPay(조건부).",
-          "Alternatives for Korean residents — ether.fi, Bitget Wallet, KAST (conditional) and RedotPay (conditional)."
-        ],
-        [
-          "해외에서 발급받아 국내에서 쓴다면 — 해외 발급 Mastercard로 국내 가맹점 결제는 되지만, 역외 가맹점 1% cross-border와 1% 캐시백이 서로 상쇄돼요.",
-          "If issued abroad and used in Korea — a foreign Mastercard works at Korean merchants, but the 1% cross-border fee offsets the 1% cashback."
-        ],
-        [
-          "온라인 — 국내 쇼핑몰·배달앱은 해외 카드 차단이 흔하고 간편결제 등록은 안 돼요.",
-          "Online — Korean shopping malls and delivery apps often block foreign cards, and local simple-payment services cannot register it."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "overseasHow": [
@@ -2062,12 +2042,12 @@
       ],
       "status": "restricted",
       "statusLine": [
-        "한국 미지원 — 지원국 목록에 없음(2026-11-12 DefiLlama) · 미국·EEA 발급",
-        "Not available in Korea — absent from supported countries (DefiLlama, 2026-11-12) · US and EEA only"
+        "지역별 신청 조건 상이 · 한국 신규 발급 미확인",
+        "Regional terms vary · South Korean issuance unconfirmed"
       ],
       "winCondition": [
-        "조건부 조사값 · 한국에서는 발급할 수 없어요 — 이미 MetaMask 지갑을 쓰는 미국·EEA 사용자용이에요.",
-        "Conditional estimate · Not available in Korea — it is for MetaMask wallet users in the US and EEA."
+        "비용을 비교하기 전에 거주 국가와 신규 발급 조건부터 확인하세요.",
+        "Review current residency and issuance terms before comparing costs."
       ],
       "cbBands": [
         {
@@ -2101,7 +2081,14 @@
           ]
         }
       ],
-      "termsUrl": "https://www.baanxuk.com/docs/MM-Card-EU-UK-Terms-2026.pdf"
+      "termsUrl": "https://www.baanxuk.com/docs/MM-Card-EU-UK-Terms-2026.pdf",
+      "eligibility": {
+        "residence": "unknown",
+        "physical": "unknown",
+        "delivery": "unknown",
+        "issued": "unknown",
+        "domesticUse": "unknown"
+      }
     },
     {
       "id": "coinbase",
@@ -2114,8 +2101,8 @@
       "custody": "custodial",
       "korea": "unavailable",
       "koreaEvidence": [
-        "Coinbase 공식: Coinbase Card는 미국 거주자(하와이 제외) 전용이에요 — 영국·EU 고객센터에는 별도 지역 버전 안내가 있으나 한국은 대상이 아니에요.",
-        "Coinbase official: the Coinbase Card is for US residents (excluding Hawaii) — UK/EU versions are covered in separate Help Center pages, but Korea is not eligible."
+        "미국판을 기준으로 조사했어요. 다른 지역의 상품은 발급사와 거주 요건이 다를 수 있어요.",
+        "This comparison covers the US product. Issuers and requirements vary by region."
       ],
       "koreaSource": "https://www.coinbase.com/card",
       "officialUrl": "https://www.coinbase.com/card",
@@ -2125,8 +2112,8 @@
         "Conditional estimate · 0% spend and FX fees · variable crypto rewards (US only)"
       ],
       "headline2": [
-        "미국 전용(하와이 제외) · 스프레드 비공개 · 한국 불가",
-        "US only (except Hawaii) · undisclosed spread · not in Korea"
+        "미국판 기준 · 한국 거주자 대상 미확인",
+        "US product · eligibility in Korea unconfirmed"
       ],
       "annual": [
         "조건부 조사값 · $0 · 발급비 $0",
@@ -2174,8 +2161,12 @@
       ],
       "domestic": [
         [
-          "한국 발급 불가 — 미국 거주자 전용. 참고용 대조군입니다.",
-          "Not available in Korea — US residents only. Included as a reference contrast."
+          "미국판 기준 · 한국 거주자 대상 미확인",
+          "US product · eligibility in Korea unconfirmed"
+        ],
+        [
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "cautions": [
@@ -2214,12 +2205,12 @@
         "Coinbase Card — “issued by Pathward, N.A., Member FDIC, pursuant to a license from Visa U.S.A. Inc. · powered by Marqeta”"
       ],
       "benefitsSummary": [
-        "조건부 조사값 · 결제·해외 수수료 0%, ATM 수수료 0%(자사), 연회비·발급비 $0. 리워드는 미국 카드 사용자 한정 가변 암호화폐(앱에서 월별 선택). 미국 거주자(하와이 제외) 전용.",
-        "Conditional estimate · 0% spend and overseas fees, $0 Coinbase ATM fee, $0 annual and issuance. Rewards are variable crypto chosen monthly in the app for US cardholders only. US residents only (excluding Hawaii)."
+        "조건부 조사값 · 결제·해외 수수료 0% · 가변 코인 리워드(미국 한정) · 지역별 한도와 적용 조건을 확인하세요.",
+        "Conditional estimate · 0% spend and FX fees · variable crypto rewards (US only) · Check local limits and eligibility."
       ],
       "badgeKr": [
-        "국내 발급 불가 · 미국 전용",
-        "Not available in Korea · US only"
+        "신규 발급 여부 확인",
+        "Check current availability"
       ],
       "badgeOs": [
         "✈️ 해외 결제·ATM 수수료 0%(미국판)",
@@ -2227,20 +2218,12 @@
       ],
       "domesticHow": [
         [
-          "발급 불가 — Coinbase Card는 미국 거주자 전용이라 한국에서는 발급·사용할 수 없어요(참고용 대조군).",
-          "Not available — the Coinbase Card is for US residents only, so it cannot be issued or used in Korea (reference contrast only)."
+          "미국판을 기준으로 조사했어요. 다른 지역의 상품은 발급사와 거주 요건이 다를 수 있어요.",
+          "This comparison covers the US product. Issuers and requirements vary by region."
         ],
         [
-          "한국 거주자 대안 — ether.fi · Bitget Wallet · KAST(조건부) · RedotPay(조건부).",
-          "Alternatives for Korean residents — ether.fi, Bitget Wallet, KAST (conditional) and RedotPay (conditional)."
-        ],
-        [
-          "미국에서 발급받아 한국에서 쓴다면 — 해외 결제 수수료 0%(Visa 환율)로 국내 Visa 가맹점 결제는 되지만 원화 금액이 Visa 환율로 달러 청구되고, 국내 간편결제 등록은 안 돼요.",
-          "If issued in the US and used in Korea — 0% overseas fee (Visa rate) works at Visa merchants, but KRW amounts are billed in dollars at the Visa rate and local simple-payment registration is not possible."
-        ],
-        [
-          "국내 온라인 — 해외 카드 차단이 흔해요.",
-          "Online in Korea — foreign cards are often blocked."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "overseasHow": [
@@ -2263,12 +2246,12 @@
       ],
       "status": "restricted",
       "statusLine": [
-        "미국(하와이 제외) 전용 — 한국 발급 불가",
-        "US only (except Hawaii) — not available in Korea"
+        "미국판 기준 · 한국 거주자 대상 미확인",
+        "US product · eligibility in Korea unconfirmed"
       ],
       "winCondition": [
-        "조건부 조사값 · 한국에서는 발급할 수 없어요 — 미국 Coinbase 계좌 사용자용이에요.",
-        "Conditional estimate · Not available in Korea — it is for US Coinbase account holders."
+        "비용을 비교하기 전에 거주 국가와 신규 발급 조건부터 확인하세요.",
+        "Review current residency and issuance terms before comparing costs."
       ],
       "cbBands": [
         {
@@ -2297,12 +2280,19 @@
             "Korea issuance"
           ],
           "v": [
-            "불가 (미국·하와이 제외)",
-            "Not available (US except Hawaii)"
+            "미국판 기준 · 한국 거주자 대상 미확인",
+            "US product · eligibility in Korea unconfirmed"
           ]
         }
       ],
-      "termsUrl": "https://www.coinbase.com/card"
+      "termsUrl": "https://www.coinbase.com/card",
+      "eligibility": {
+        "residence": "region",
+        "physical": "unknown",
+        "delivery": "unknown",
+        "issued": "unknown",
+        "domesticUse": "unknown"
+      }
     },
     {
       "id": "plasma",
@@ -2313,16 +2303,16 @@
         "Visa (non-custodial USD balance)"
       ],
       "custody": "noncustodial",
-      "status": "restricted",
+      "status": "verified",
       "statusLine": [
-        "미국·영국·EEA 중심 — 한국 미지원",
-        "US, UK and EEA only — not available in Korea"
+        "한국 Visa 지원국 표기 · 실물은 Premium·Platinum",
+        "South Korea listed for Visa · physical on Premium or Platinum"
       ],
       "koreaEvidence": [
-        "지원 지역이 미국·영국·EEA 중심이에요(2026-12-26 확인, Plasma 수수료 약관 plasma.org/legal/fees). 한국은 지원국에 없어요(2026-12-13 카드 비교 사이트).",
-        "Supported regions centre on the US, UK and EEA (checked 2026-12-26, plasma.org/legal/fees). Korea is not a supported country (card comparison site, 2026-12-13)."
+        "공식 국가별 기능표에서 한국의 Visa 카드가 지원돼요. 실물 카드는 Premium·Platinum 등급에 한해 표시돼요. 주소 증빙과 개별 심사를 확인하세요.",
+        "The country table lists Visa for South Korea. Physical cards are listed for Premium and Platinum only. Residence and approval checks apply."
       ],
-      "koreaSource": "https://plasma.org/legal/fees",
+      "koreaSource": "https://www.plasma.org/legal/availability?country=KR",
       "officialUrl": "https://plasma.org/",
       "checkedAt": "2026-12-26",
       "headline": [
@@ -2361,11 +2351,11 @@
         "미확인",
         "Unverified"
       ],
-      "applePay": false,
+      "applePay": true,
       "googlePay": false,
       "mobileNote": [
-        "미확인",
-        "Unverified"
+        "한국 기준 Apple Pay 지원 · Google Pay 미지원",
+        "South Korea lists Apple Pay, but not Google Pay."
       ],
       "overseas": [
         [
@@ -2387,20 +2377,12 @@
       ],
       "domestic": [
         [
-          "한국 미지원 — 발급 대상이 아니에요. 참고용 대조군이에요.",
-          "Not available in Korea — not an eligible country. For reference only."
+          "한국 Visa 지원국 표기 · 실물은 Premium·Platinum",
+          "South Korea listed for Visa · physical on Premium or Platinum"
         ],
         [
-          "같은 조건이면 USD 결제는 Standard도 FX 2%가 붙어요.",
-          "Even on USD spending, Standard carries 2% FX."
-        ],
-        [
-          "유료 등급은 XPL 락(40,000/200,000)으로도 받을 수 있어요.",
-          "Paid tiers can also be unlocked by locking XPL (40,000/200,000)."
-        ],
-        [
-          "한국에서 쓰려면 Plasma의 지원국 확대를 기다려야 해요.",
-          "Using it from Korea means waiting for Plasma to expand its country list."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "cautions": [
@@ -2413,8 +2395,8 @@
           "Standard’s 2% FX and $500 cap keep the net gain low."
         ],
         [
-          "한국 미지원(미국·영국·EEA 중심).",
-          "Not available in Korea (US, UK, EEA focus)."
+          "한국 Visa 지원국 표기 · 실물은 Premium·Platinum",
+          "South Korea listed for Visa · physical on Premium or Platinum"
         ],
         [
           "수수료·혜택은 2026-12-26 Plasma 수수료 약관 기준 — 변경될 수 있어요.",
@@ -2439,12 +2421,12 @@
         "Plasma fee terms (checked 2026-12-26)"
       ],
       "benefitsSummary": [
-        "조건부 조사값 · 비수탁 Visa. Standard 무료(FX 2%·첫 $500 1%), Premium $600/년(월 $3,000까지 FX 0%·2%), Platinum $2,500/년(XPL 락·3%). 캐시백은 XPL 주간 지급. 한국 미지원.",
-        "Conditional estimate · Non-custodial Visa. Standard free (2% FX, 1% first $500), Premium $600/yr (0% FX to $3,000/mo, 2%), Platinum $2,500/yr (XPL lock, 3%). Cashback paid weekly in XPL. Not available in Korea."
+        "조건부 조사값 · 등급별 환전료와 XPL 보상 한도가 달라요. 달러 거래의 실제 전환 비용은 앱에서 확인하세요.",
+        "Conditional terms · FX fees and XPL caps vary by tier. Confirm conversion costs in the app."
       ],
       "badgeKr": [
-        "한국 미지원 (제한)",
-        "Not available in Korea (restricted)"
+        "실물 카드 등급 조건",
+        "Physical card tier requirements"
       ],
       "badgeOs": [
         "✈️ 미국·영국·EEA 중심",
@@ -2452,20 +2434,12 @@
       ],
       "domesticHow": [
         [
-          "한국 미지원 — 발급 대상이 아니에요.",
-          "Not available in Korea — not an eligible country."
+          "공식 국가별 기능표에서 한국의 Visa 카드가 지원돼요. 실물 카드는 Premium·Platinum 등급에 한해 표시돼요. 주소 증빙과 개별 심사를 확인하세요.",
+          "The country table lists Visa for South Korea. Physical cards are listed for Premium and Platinum only. Residence and approval checks apply."
         ],
         [
-          "참고용 대조군으로만 봐 주세요.",
-          "Reference only."
-        ],
-        [
-          "USD 결제도 Standard는 FX 2%가 붙어요.",
-          "Even USD spending carries 2% FX on Standard."
-        ],
-        [
-          "유료 등급은 XPL 락으로 받을 수 있어요.",
-          "Paid tiers can be unlocked by locking XPL."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "overseasHow": [
@@ -2487,8 +2461,8 @@
         ]
       ],
       "winCondition": [
-        "조건부 조사값 · 한국에서는 지원하지 않아요 — 미국·영국·EEA 거주자용이에요.",
-        "Conditional estimate · Not supported in Korea — it is for US, UK and EEA residents."
+        "기본 등급과 유료 등급의 환전 비용을 연회비와 함께 비교하세요.",
+        "Compare FX fees together with the cost of paid tiers."
       ],
       "cbBands": [
         {
@@ -2542,7 +2516,14 @@
           ]
         }
       ],
-      "termsUrl": "https://plasma.org/legal/fees"
+      "termsUrl": "https://www.plasma.org/legal/fees",
+      "eligibility": {
+        "residence": "listed",
+        "physical": "premium",
+        "delivery": "unknown",
+        "issued": "unknown",
+        "domesticUse": "unknown"
+      }
     },
     {
       "id": "okx",
@@ -2555,12 +2536,12 @@
       "custody": "custodial",
       "status": "restricted",
       "statusLine": [
-        "미국(2026-11-02 출시)·EEA만 — 한국 미지원",
-        "US (live 2026-11-02) and EEA only — not available in Korea"
+        "미국·유럽 상품 기준 · 한국 거주자 대상 미확인",
+        "US and European offerings · Korean eligibility unconfirmed"
       ],
       "koreaEvidence": [
-        "OKX Card는 미국(WebBank 발급, 2026-11-02 출시)과 EEA에서만 발급돼요. 한국은 지원국이 아니에요(2026-12-06 Card Map·OKX 도움말).",
-        "OKX Card is issued only in the US (WebBank, live 2026-11-02) and the EEA. Korea is not a supported country (Card Map 2026-12-06 · OKX Help)."
+        "미국·유럽 상품 설명을 한국 거주자에게 그대로 적용할 수 없어요. 해당 국가의 발급 요건을 확인하세요.",
+        "US and European product terms do not establish eligibility in South Korea."
       ],
       "koreaSource": "https://www.okx.com/en-us/card",
       "officialUrl": "https://www.okx.com/en-us/card",
@@ -2570,8 +2551,8 @@
         "Conditional estimate · 2–10% cashback on USDG spending (tiers) · Classic 2%, $50/mo cap"
       ],
       "headline2": [
-        "미국 가상 charge 카드 · EEA Non-VIP 2%·월 €50 캡",
-        "US virtual charge card · EEA non-VIP 2%, €50/mo cap"
+        "미국·유럽 상품 기준 · 한국 거주자 대상 미확인",
+        "US and European offerings · Korean eligibility unconfirmed"
       ],
       "annual": [
         "조건부 조사값 · $0 (연회비 없음)",
@@ -2627,20 +2608,12 @@
       ],
       "domestic": [
         [
-          "한국 미지원 — 발급 대상이 아니에요. 참고용 대조군이에요.",
-          "Not available in Korea — not an eligible country. For reference only."
+          "미국·유럽 상품 기준 · 한국 거주자 대상 미확인",
+          "US and European offerings · Korean eligibility unconfirmed"
         ],
         [
-          "EEA는 EUR 결제 캐시백이 없어요 — USDG 결제만 적립.",
-          "In the EEA EUR spending earns no cashback — only USDG purchases accrue."
-        ],
-        [
-          "수동 상환(Manual)은 캐시백이 없어요.",
-          "Manual repayment earns no cashback."
-        ],
-        [
-          "캐시백은 USDG로 OKX Pay 지갑에 자동 지급.",
-          "Cashback is paid automatically in USDG to the OKX Pay wallet."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "cautions": [
@@ -2649,8 +2622,8 @@
           "Cashback only on USDG with Autopay — USDC, USDT and manual repayment are excluded."
         ],
         [
-          "한국 미지원(미국·EEA만).",
-          "Not available in Korea (US and EEA only)."
+          "미국·유럽 상품 기준 · 한국 거주자 대상 미확인",
+          "US and European offerings · Korean eligibility unconfirmed"
         ],
         [
           "미국은 뉴욕·매사추세츠 등 일부 주 제외.",
@@ -2679,12 +2652,12 @@
         "OKX Card official page (US), checked 2026-12-26"
       ],
       "benefitsSummary": [
-        "조건부 조사값 · 미국·EEA 전용 OKX Mastercard. USDG 결제·Autopay에 캐시백 2~10%(티어별·월 캡), OKX FX 수수료 0%(전환 스프레드 0.1%), 연회비 $0. 한국 미지원.",
-        "Conditional estimate · OKX Mastercard for the US and EEA. 2–10% cashback on USDG with Autopay (tiered, monthly caps), no OKX FX fee (0.1% conversion spread), $0 annual. Not available in Korea."
+        "조건부 조사값 · USDG 결제 캐시백 2%~10%(티어) · Classic 2%·월 $50 캡 · 지역별 한도와 적용 조건을 확인하세요.",
+        "Conditional estimate · 2–10% cashback on USDG spending (tiers) · Classic 2%, $50/mo cap · Check local limits and eligibility."
       ],
       "badgeKr": [
-        "한국 미지원 (제한)",
-        "Not available in Korea (restricted)"
+        "신규 발급 여부 확인",
+        "Check current availability"
       ],
       "badgeOs": [
         "✈️ 미국·EEA 전용 · USDG 결제",
@@ -2692,20 +2665,12 @@
       ],
       "domesticHow": [
         [
-          "한국 미지원 — 발급 대상이 아니에요.",
-          "Not available in Korea — not an eligible country."
+          "미국·유럽 상품 설명을 한국 거주자에게 그대로 적용할 수 없어요. 해당 국가의 발급 요건을 확인하세요.",
+          "US and European product terms do not establish eligibility in South Korea."
         ],
         [
-          "참고용 대조군으로만 봐 주세요.",
-          "Reference only."
-        ],
-        [
-          "EEA도 EUR 결제는 캐시백 0%.",
-          "Even in the EEA, EUR spending earns 0% cashback."
-        ],
-        [
-          "수동 상환은 캐시백 0%.",
-          "Manual repayment earns 0% cashback."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "overseasHow": [
@@ -2727,8 +2692,8 @@
         ]
       ],
       "winCondition": [
-        "조건부 조사값 · 미국·EEA 거주자이고 OKX Pay에 USDG를 두고 Autopay로 쓸 때.",
-        "Conditional estimate · When you live in the US or EEA and keep USDG in OKX Pay with Autopay on."
+        "비용을 비교하기 전에 거주 국가와 신규 발급 조건부터 확인하세요.",
+        "Review current residency and issuance terms before comparing costs."
       ],
       "cbBands": [
         {
@@ -2792,7 +2757,14 @@
           ]
         }
       ],
-      "termsUrl": "https://www.okx.com/en-us/card"
+      "termsUrl": "https://www.okx.com/en-us/card",
+      "eligibility": {
+        "residence": "region",
+        "physical": "unknown",
+        "delivery": "unknown",
+        "issued": "unknown",
+        "domesticUse": "unknown"
+      }
     },
     {
       "id": "ready",
@@ -2805,14 +2777,14 @@
       "custody": "noncustodial",
       "status": "restricted",
       "statusLine": [
-        "제한 국가(목록 미공개) — 한국 발급 불가 · 캐시백 없음(커뮤니티 포인트)",
-        "Restricted countries (list unpublished) — not available in Korea · no cashback (community points)"
+        "일부 국가만 지원 · 한국 신규 발급 미확인",
+        "Limited availability · South Korean issuance unconfirmed"
       ],
       "koreaEvidence": [
-        "Ready(구 Argent)는 2026-11 셀프커스터디 USDC(Base) 기반 커뮤니티 카드(가상 Visa Platinum)로 재출시했어요. 제한 국가 목록이 공개되지 않았고 한국은 대상이 아니에요(finflags 2026-11-24).",
-        "Ready (formerly Argent) relaunched in Nov 2026 as a self-custodial USDC (Base) community card (virtual Visa Platinum). The restricted-country list is not published and Korea is not eligible (finflags, 2026-11-24)."
+        "새 Visa 카드는 일부 국가에 한해 제공돼요. 해당 안내에서는 한국 거주자 발급이나 배송을 확인할 수 없어요.",
+        "The new Visa card has limited availability. The notice does not confirm issuance or shipping for Korean residents."
       ],
-      "koreaSource": "https://www.ready.co/",
+      "koreaSource": "https://help.ready.co/hc/en-us/articles/36906149111197-Why-was-my-card-deactivated",
       "officialUrl": "https://www.ready.co/",
       "checkedAt": "2026-12-26",
       "headline": [
@@ -2820,8 +2792,8 @@
         "Conditional estimate · Relaunched Nov 2026 as a community card (virtual Visa Platinum) · 0% USD"
       ],
       "headline2": [
-        "통화 변환 2% · 기존 Metal $120/년 폐지 · ATM 불가",
-        "2% currency conversion · old $120/yr Metal dropped · no ATM"
+        "일부 국가만 지원 · 한국 신규 발급 미확인",
+        "Limited availability · South Korean issuance unconfirmed"
       ],
       "annual": [
         "조건부 조사값 · 없음 (구 Metal $120/년 → 없음)",
@@ -2877,20 +2849,12 @@
       ],
       "domestic": [
         [
-          "한국 발급 불가 — 제한 국가 목록이 공개되지 않았어요.",
-          "Not available in Korea — the restricted-country list is not published."
+          "일부 국가만 지원 · 한국 신규 발급 미확인",
+          "Limited availability · South Korean issuance unconfirmed"
         ],
         [
-          "참고용 대조군으로만 봐 주세요.",
-          "Reference only."
-        ],
-        [
-          "원화 결제 시 통화 변환 2%.",
-          "KRW spending carries 2% currency conversion."
-        ],
-        [
-          "캐시백 없음(포인트만).",
-          "No cashback (points only)."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "cautions": [
@@ -2925,12 +2889,12 @@
         "Ready official site (checked 2026-12-26)"
       ],
       "benefitsSummary": [
-        "조건부 조사값 · 2026-11 재출시한 셀프커스터디 USDC(Base) 커뮤니티 카드(가상 Visa Platinum). USD 결제 0%·통화 변환 2%, 연회비 없음. 캐시백은 커뮤니티 포인트(현금성 없음). 한국 발급 불가.",
-        "Conditional estimate · Self-custodial USDC (Base) community card relaunched Nov 2026 (virtual Visa Platinum). 0% USD, 2% conversion, no annual fee. Rewards are community points with no cash value. Not available in Korea."
+        "조건부 조사값 · 2026-11 커뮤니티 카드(가상 Visa Platinum) 재출시 · USD 0% · 지역별 한도와 적용 조건을 확인하세요.",
+        "Conditional estimate · Relaunched Nov 2026 as a community card (virtual Visa Platinum) · 0% USD · Check local limits and eligibility."
       ],
       "badgeKr": [
-        "한국 발급 불가 (제한)",
-        "Not available in Korea (restricted)"
+        "신규 발급 여부 확인",
+        "Check current availability"
       ],
       "badgeOs": [
         "✈️ 셀프커스터디 · USD 0% · 전환 2%",
@@ -2938,20 +2902,12 @@
       ],
       "domesticHow": [
         [
-          "한국 발급 불가 — 제한 국가 목록이 공개되지 않았어요.",
-          "Not available in Korea — the restricted list is not published."
+          "새 Visa 카드는 일부 국가에 한해 제공돼요. 해당 안내에서는 한국 거주자 발급이나 배송을 확인할 수 없어요.",
+          "The new Visa card has limited availability. The notice does not confirm issuance or shipping for Korean residents."
         ],
         [
-          "참고용 대조군으로만 봐 주세요.",
-          "Reference only."
-        ],
-        [
-          "원화 결제 시 통화 변환 2%.",
-          "KRW spending carries 2% currency conversion."
-        ],
-        [
-          "캐시백 없음(포인트만).",
-          "No cashback (points only)."
+          "가맹점에서 해외 발급 카드를 받는지 확인하세요. 온라인 인증과 환불 조건은 별도예요.",
+          "Check foreign-card acceptance, online authentication and refund terms."
         ]
       ],
       "overseasHow": [
@@ -2973,8 +2929,8 @@
         ]
       ],
       "winCondition": [
-        "조건부 조사값 · 한국에서는 발급할 수 없어요 — 제한 국가 목록도 공개돼 있지 않아요.",
-        "Conditional estimate · Not available in Korea — and the restricted list is not even published."
+        "비용을 비교하기 전에 거주 국가와 신규 발급 조건부터 확인하세요.",
+        "Review current residency and issuance terms before comparing costs."
       ],
       "cbBands": [
         {
@@ -3009,7 +2965,14 @@
         }
       ],
       "nameEn": "Ready (ex-Argent)",
-      "termsUrl": "https://www.ready.co/"
+      "termsUrl": "https://www.ready.co/",
+      "eligibility": {
+        "residence": "unknown",
+        "physical": "unknown",
+        "delivery": "unknown",
+        "issued": "unknown",
+        "domesticUse": "unknown"
+      }
     },
     {
       "id": "moonpay",
@@ -3245,7 +3208,14 @@
           ]
         }
       ],
-      "termsUrl": "https://www.moonpay.com/newsroom/moonpay-cards-stablecoin-card"
+      "termsUrl": "https://www.moonpay.com/newsroom/moonpay-cards-stablecoin-card",
+      "eligibility": {
+        "residence": "partners",
+        "physical": "na",
+        "delivery": "unknown",
+        "issued": "unknown",
+        "domesticUse": "unknown"
+      }
     },
     {
       "id": "gnosispay",
@@ -3261,7 +3231,7 @@
         "서비스 종료 — 공식 공지(2026-09-21): 2026-09-30 신규 가입·카드 신청 종료, 2026-12-20 23:59 UTC 카드 결제·ATM 중지. 이용 국가는 EEA·영국·스위스·아르헨티나·브라질·콜롬비아 등으로 한국은 미포함이었어요.",
         "Service ended — official notice (2026-09-21): new sign-ups and card orders closed 2026-09-30, and card payments/ATM stopped at 23:59 UTC on 2026-12-20. Eligible countries were the EEA, UK, Switzerland, Argentina, Brazil and Colombia — not Korea."
       ],
-      "koreaSource": "https://help.gnosispay.com/articles/1662387556-eligible-countries-for-gnosis-pay",
+      "koreaSource": "https://help.gnosispay.com/en/articles/8169303866-what-is-happening-to-gnosis-pay",
       "officialUrl": "https://gnosispay.com/",
       "checkedAt": "2026-12-26",
       "headline": [
@@ -3322,8 +3292,8 @@
           "Never included Korea and the service has ended — included as a reference contrast."
         ],
         [
-          "비슷한 비수탁 카드는 MetaMask Card(한국 불가)와 ether.fi(한국 가능)를 참고하세요.",
-          "For similar non-custodial cards see MetaMask Card (not Korea) and ether.fi (available in Korea)."
+          "기존 잔액의 출금 절차는 운영사 공지에서 확인하세요.",
+          "Check the provider notice for how to withdraw remaining funds."
         ]
       ],
       "cautions": [
@@ -3371,12 +3341,12 @@
           "Not available and ended — Korea was never among the eligible countries (EEA, UK, Switzerland, Argentina, Brazil, Colombia), and card payments and ATM stopped at 23:59 UTC on 2026-12-20 (reference contrast only)."
         ],
         [
-          "한국 거주자 대안 — ether.fi · Bitget Wallet · KAST(조건부) · RedotPay(조건부).",
-          "Alternatives for Korean residents — ether.fi, Bitget Wallet, KAST (conditional) and RedotPay (conditional)."
+          "종료된 상품의 과거 조건은 신규 신청 근거로 쓰지 마세요.",
+          "Past terms do not establish current eligibility."
         ],
         [
-          "비슷한 비수탁 카드 — ether.fi(한국 가능), MetaMask Card(한국 불가).",
-          "Similar non-custodial cards — ether.fi (available in Korea) and MetaMask Card (not Korea)."
+          "기존 잔액의 출금 절차는 운영사 공지에서 확인하세요.",
+          "Check the provider notice for how to withdraw remaining funds."
         ],
         [
           "국내에서 쓸 일 없음 — 종료로 국내 결제 관련 안내는 해당 없음.",
@@ -3442,7 +3412,14 @@
           ]
         }
       ],
-      "termsUrl": "https://help.gnosispay.com/articles/3325511963-monavate-cardholder-terms-non-eea-and-eea"
+      "termsUrl": "https://help.gnosispay.com/articles/3325511963-monavate-cardholder-terms-non-eea-and-eea",
+      "eligibility": {
+        "residence": "ended",
+        "physical": "na",
+        "delivery": "unknown",
+        "issued": "unknown",
+        "domesticUse": "unknown"
+      }
     }
   ]
 }

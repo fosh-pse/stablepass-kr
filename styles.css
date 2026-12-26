@@ -1189,3 +1189,9 @@ body.learn-open { overflow: hidden; }
   #homeHero .exit-item {padding-top:8px}
   #homeHero .rec-cta {margin-top:12px}
 }
+
+/* Separate provider terms from observed outcomes. */
+.eligibility{margin:14px 0 12px;padding:0;line-height:1.5;font-size:13px}
+.eligibility>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-top:1px solid #8794aa38}
+.eligibility dt{color:#56647a}
+.eligibility dd{font-weight:650;margin:0;text-align:right;max-width:60%;overflow-wrap:anywhere}
